@@ -6,99 +6,105 @@
 .ai-rescale{padding-top:105px;padding-bottom:110px;border-top:1px solid #deded9}.rescale-layout{display:grid;grid-template-columns:.8fr 1.2fr;gap:9%;margin-top:48px}.rescale-intro{max-width:390px}.rescale-kicker{font:9px "DM Sans";letter-spacing:.16em;color:#898980}.rescale-intro h3{font-size:34px;line-height:1.35;font-weight:500;letter-spacing:-.04em;margin:18px 0}.rescale-intro p,.rescale-intro li{font-size:11px;line-height:2;color:#777}.rescale-intro ul{padding-left:18px;margin:20px 0}.rescale-warning{border-left:2px solid #aaa;padding-left:12px!important;color:#777!important}.rescale-card{background:#fff;padding:28px;box-shadow:0 15px 45px #7771}.rescale-drop{min-height:205px;border:1px dashed #b9b9b0;background:#f8f8f5;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;cursor:pointer;text-align:center;padding:20px}.upload-symbol{width:42px;height:42px;border:1px solid #ccc;border-radius:50%;display:grid;place-items:center;font-size:23px}.rescale-drop strong{font-size:12px;font-weight:500}.rescale-drop small{font-size:9px;color:#999}.rescale-drop input{max-width:230px;font-size:10px}.rescale-controls{display:grid;grid-template-columns:1fr auto;gap:15px;align-items:end;margin-top:20px}.rescale-controls label{font-size:10px;color:#555;display:flex;flex-direction:column;gap:8px}.rescale-controls select{border:0;border-bottom:1px solid #d8d8d1;background:transparent;padding:10px 0;font-size:11px}.rescale-controls button{white-space:nowrap}.rescale-status,.rescale-note{font-size:9px;line-height:1.8;color:#777;margin:15px 0 0}.rescale-results{margin-top:22px;border-top:1px solid #ddd;padding-top:20px}.rescale-preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rescale-preview-grid div{min-width:0}.rescale-preview-grid span{display:block;font:8px "DM Sans";letter-spacing:.12em;color:#888;margin-bottom:8px}.rescale-preview-grid img{width:100%;height:190px;object-fit:contain;background:#f1f1ed;border:1px solid #e1e1dc}.download-result{display:flex;justify-content:center;margin-top:18px}.line-send{margin-top:10px;width:100%;padding:13px;border:1px solid #222;background:transparent;font-size:11px;cursor:pointer}.line-send:hover{background:#eee}.rescale-note{color:#999}
 @media(max-width:700px){.ai-rescale{padding-top:70px;padding-bottom:75px}.rescale-layout{grid-template-columns:1fr;gap:28px;margin-top:30px}.rescale-intro h3{font-size:29px}.rescale-card{padding:18px}.rescale-controls{grid-template-columns:1fr}.rescale-controls button{width:100%}.rescale-preview-grid img{height:140px}}
 /* =========================================================
-   MODERN STREET CLEAN THEME OVERRIDE — FLAWLESS.STORE
-   โทนสี: ขาวบริสุทธิ์ (#FFFFFF) / ดำสนิท (#0D0D0D) / เส้นคมกริบ
+   BENTO CLEAN UI OVERRIDE — FLAWLESS.STORE
+   สไตล์: ขาวบริสุทธิ์ (#FFFFFF) / กล่อง Bento ขอบมน (#F4F4F5) / สีเน้นเหลือง (#FFD400)
    ========================================================= */
 :root {
-  --bg-white: #ffffff;
-  --surface-gray: #f7f7f8;
-  --ink-black: #0d0d0d;
-  --ink-muted: #5c5c63;
-  --border-sharp: #0d0d0d;
-  --border-subtle: #e2e2e6;
+  --bg-pure: #ffffff;
+  --card-gray: #f4f4f5;
+  --card-hover: #eaecef;
+  --accent-yellow: #ffd400;
+  --accent-yellow-hover: #f5c800;
+  --ink-dark: #111111;
+  --ink-muted: #6e6e77;
+  --radius-card: 22px;
+  --radius-pill: 999px;
 }
 
 body {
-  background: var(--bg-white) !important;
-  color: var(--ink-black) !important;
+  background: var(--bg-pure) !important;
+  color: var(--ink-dark) !important;
+  letter-spacing: -0.015em;
 }
 
-/* แถบประกาศด้านบนและเฮดเดอร์ */
+/* แถบประกาศด้านบนและเฮดเดอร์แบบมินิมอลไร้เส้นรกตา */
 .announcement {
-  background: var(--ink-black) !important;
-  color: var(--bg-white) !important;
-  letter-spacing: 0.08em !important;
-  text-transform: uppercase;
+  background: var(--card-gray) !important;
+  color: var(--ink-muted) !important;
+  border-bottom: none !important;
+  font-weight: 500;
 }
 .announcement span {
-  color: #888 !important;
+  color: var(--ink-dark) !important;
 }
 
 .site-header {
-  background: rgba(255, 255, 255, 0.92) !important;
-  backdrop-filter: blur(12px);
-  border-bottom: 1.5px solid var(--border-sharp) !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(16px);
+  border-bottom: none !important;
 }
 
 .brand-mark {
-  background: var(--ink-black) !important;
-  color: var(--bg-white) !important;
-  border: 1.5px solid var(--border-sharp) !important;
-  border-radius: 4px;
+  background: var(--ink-dark) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 12px !important;
 }
 .brand-mark span {
-  color: #a0a0a8 !important;
-}
-.brand-name {
-  color: var(--ink-black) !important;
+  color: var(--accent-yellow) !important;
 }
 
 .main-nav {
-  color: var(--ink-black) !important;
+  background: var(--card-gray);
+  padding: 8px 20px;
+  border-radius: var(--radius-pill);
+  color: var(--ink-dark) !important;
   font-weight: 500;
+  gap: 24px !important;
 }
-.main-nav a:hover,
-.text-link:hover {
+.main-nav a:hover {
   color: var(--ink-muted) !important;
-  text-decoration: underline;
-  text-underline-offset: 6px;
 }
 
 .header-cta {
-  background: var(--ink-black);
-  color: var(--bg-white) !important;
-  padding: 10px 18px !important;
-  border: 1.5px solid var(--border-sharp) !important;
+  background: var(--ink-dark) !important;
+  color: #ffffff !important;
+  padding: 10px 20px !important;
+  border: none !important;
+  border-radius: var(--radius-pill) !important;
   font-weight: 600;
-  transition: all 0.15s ease;
+  transition: transform 0.2s ease, background 0.2s ease;
 }
 .header-cta:hover {
-  background: var(--bg-white);
-  color: var(--ink-black) !important;
-  box-shadow: 4px 4px 0px var(--ink-black);
+  background: var(--accent-yellow) !important;
+  color: var(--ink-dark) !important;
+  transform: scale(1.03);
 }
 
 /* ส่วน Hero แรก */
 .eyebrow {
-  color: var(--ink-black) !important;
-  font-weight: 700 !important;
+  color: var(--ink-muted) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
 }
 .eyebrow-line {
-  background: var(--ink-black) !important;
-  height: 2px !important;
+  display: none !important;
 }
 
 .hero h1 {
-  color: var(--ink-black) !important;
+  color: var(--ink-dark) !important;
   font-weight: 700 !important;
+  letter-spacing: -0.05em !important;
 }
 .hero h1 em,
 .section-heading h2 em,
 .feature-inner h2 em {
-  font-style: italic;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 8px;
+  font-family: "DM Sans", sans-serif !important;
+  font-style: normal !important;
+  background: var(--accent-yellow);
+  padding: 0 14px;
+  border-radius: 16px;
+  display: inline-block;
 }
 
 .hero-description {
@@ -106,144 +112,222 @@ body {
 }
 
 .button-dark {
-  background: var(--ink-black) !important;
-  color: var(--bg-white) !important;
-  border: 1.5px solid var(--border-sharp) !important;
-  font-weight: 600 !important;
-  transition: all 0.15s ease;
+  background: var(--accent-yellow) !important;
+  color: var(--ink-dark) !important;
+  border: none !important;
+  border-radius: var(--radius-pill) !important;
+  font-weight: 700 !important;
+  padding: 0 26px !important;
+  transition: transform 0.2s ease, background 0.2s ease !important;
 }
 .button-dark:hover {
-  background: var(--bg-white) !important;
-  color: var(--ink-black) !important;
-  box-shadow: 5px 5px 0px var(--ink-black);
-  transform: translate(-2px, -2px);
+  background: var(--accent-yellow-hover) !important;
+  transform: translateY(-2px);
 }
 
 .text-link {
-  border-bottom: 1.5px solid var(--border-sharp) !important;
-  color: var(--ink-black) !important;
+  background: var(--card-gray);
+  padding: 13px 22px !important;
+  border-radius: var(--radius-pill);
+  border-bottom: none !important;
+  color: var(--ink-dark) !important;
   font-weight: 600;
+  transition: background 0.2s ease;
+}
+.text-link:hover {
+  background: var(--card-hover);
+  color: var(--ink-dark) !important;
 }
 
 .proof-avatars i {
-  border: 1.5px solid var(--ink-black) !important;
-  background: var(--bg-white) !important;
-  color: var(--ink-black) !important;
+  border: 2px solid #ffffff !important;
+  background: var(--card-gray) !important;
+  color: var(--ink-dark) !important;
 }
 .proof-avatars i:first-child {
-  background: var(--ink-black) !important;
-  color: var(--bg-white) !important;
+  background: var(--ink-dark) !important;
+  color: #ffffff !important;
+}
+.proof-avatars i:last-child {
+  background: var(--accent-yellow) !important;
+  color: var(--ink-dark) !important;
 }
 
-/* กระดานโชว์สติกเกอร์สไตล์ Modern Street */
+/* กระดานโชว์สติกเกอร์สไตล์ Bento Card */
 .hero-art {
-  background: var(--surface-gray) !important;
-  border: 1.5px solid var(--border-sharp) !important;
-  box-shadow: 8px 8px 0px var(--ink-black);
+  background: var(--card-gray) !important;
+  border: none !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: none !important;
 }
-.sticker-board {
-  background-image: radial-gradient(#b5b5bd 1px, transparent 1px) !important;
-}
-.sticker {
-  box-shadow: 6px 6px 0px rgba(13, 13, 13, 0.85) !important;
-  border: 3px solid var(--ink-black) !important;
+.art-topline,
+.art-caption {
+  color: var(--ink-muted) !important;
+  font-weight: 600;
 }
 .art-caption {
-  border-top: 1.5px solid var(--border-sharp) !important;
-  color: var(--ink-black) !important;
-  font-weight: 600;
+  border-top: 1px solid #e4e4e7 !important;
+}
+.sticker-board {
+  background-image: radial-gradient(#d4d4d8 1.2px, transparent 1.2px) !important;
+}
+.sticker {
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08) !important;
+  border: 4px solid #ffffff !important;
+}
+.mini-sticker {
+  color: var(--ink-dark) !important;
 }
 
 .hero-bottom {
-  color: var(--ink-black) !important;
-  font-weight: 600;
+  color: var(--ink-muted) !important;
 }
 .scroll-line {
-  background: var(--ink-black) !important;
+  background: #e4e4e7 !important;
 }
 
-/* ส่วนแนะนำและตัวเลขสถิติ */
+/* ส่วนแนะนำและตัวเลขสถิติแบบ Bento 4 ช่อง */
 .intro {
-  border-top: 1.5px solid var(--border-sharp) !important;
+  border-top: none !important;
+}
+.intro-grid h2 {
+  font-weight: 700 !important;
+}
+.intro-grid h2 span {
+  color: var(--accent-yellow) !important;
 }
 .stats {
-  border-top: 1.5px solid var(--border-sharp) !important;
+  border-top: none !important;
+  gap: 16px !important;
+}
+.stats div {
+  background: var(--card-gray);
+  padding: 24px;
+  border-radius: var(--radius-card);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.stats div:nth-child(2) {
+  background: var(--accent-yellow);
+}
+.stats div:hover {
+  transform: translateY(-3px);
 }
 .stats strong {
-  color: var(--ink-black) !important;
+  color: var(--ink-dark) !important;
   font-weight: 700 !important;
+  font-size: 32px !important;
+}
+.stats span {
+  color: var(--ink-dark) !important;
+  font-weight: 500;
+  font-size: 12px !important;
 }
 
 /* ส่วนสินค้า (Products) */
 .products {
-  background: var(--surface-gray) !important;
-  border-top: 1.5px solid var(--border-sharp);
-  border-bottom: 1.5px solid var(--border-sharp);
+  background: var(--bg-pure) !important;
+  border-top: none !important;
+  border-bottom: none !important;
+}
+.section-heading h2 {
+  font-weight: 700 !important;
+}
+.product-grid {
+  gap: 18px !important;
 }
 .product-card {
-  background: var(--bg-white);
-  border: 1.5px solid var(--border-sharp);
-  transition: all 0.15s ease;
+  background: var(--card-gray) !important;
+  border: none !important;
+  border-radius: var(--radius-card) !important;
+  overflow: hidden;
+  transition: transform 0.2s ease, background 0.2s ease !important;
 }
 .product-card:hover {
-  transform: translate(-3px, -3px);
-  box-shadow: 6px 6px 0px var(--ink-black);
+  transform: translateY(-4px);
+  background: var(--card-hover) !important;
 }
 .product-visual {
-  border-bottom: 1.5px solid var(--border-sharp);
+  border-bottom: none !important;
+  border-radius: 18px;
+  margin: 10px 10px 0 10px;
 }
 .product-info {
-  padding: 18px !important;
-  background: var(--bg-white);
+  padding: 18px 20px !important;
+  background: transparent !important;
+}
+.product-info h3 {
+  font-weight: 700 !important;
+  font-size: 16px !important;
 }
 .product-info a {
-  border: 1.5px solid var(--border-sharp) !important;
-  color: var(--ink-black) !important;
+  background: #ffffff !important;
+  border: none !important;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-dark) !important;
   font-weight: 700;
 }
 .product-info a:hover {
-  background: var(--ink-black) !important;
-  color: var(--bg-white) !important;
+  background: var(--accent-yellow) !important;
 }
 
 /* แถบจุดเด่น (Feature Band) */
 .feature-band {
-  background: var(--ink-black) !important;
-  color: var(--bg-white) !important;
-  border-bottom: 1.5px solid var(--border-sharp);
+  background: var(--card-gray) !important;
+  color: var(--ink-dark) !important;
+  border-radius: 28px;
+  margin: 0 6%;
+  border-bottom: none !important;
+}
+.feature-band .eyebrow {
+  color: var(--ink-muted) !important;
 }
 .feature-points span {
-  border: 1.5px solid var(--bg-white) !important;
-  background: transparent;
-  color: var(--bg-white);
-  font-weight: 500;
+  background: #ffffff !important;
+  border: none !important;
+  border-radius: var(--radius-pill);
+  color: var(--ink-dark) !important;
+  font-weight: 600;
+  padding: 8px 16px;
 }
 .button-light {
-  background: var(--bg-white) !important;
-  color: var(--ink-black) !important;
-  border: 1.5px solid var(--bg-white) !important;
-  font-weight: 700 !important;
-  transition: all 0.15s ease;
+  background: var(--ink-dark) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: var(--radius-pill) !important;
+  font-weight: 600 !important;
 }
 .button-light:hover {
-  background: var(--ink-black) !important;
-  color: var(--bg-white) !important;
-  box-shadow: 5px 5px 0px var(--bg-white);
+  background: var(--accent-yellow) !important;
+  color: var(--ink-dark) !important;
+}
+.feature-star {
+  color: var(--accent-yellow) !important;
 }
 
 /* ส่วนผลงาน (Works) */
 .work-item {
-  background: var(--bg-white);
-  border: 1.5px solid var(--border-sharp);
-  transition: all 0.15s ease;
+  background: var(--card-gray) !important;
+  border: none !important;
+  border-radius: var(--radius-card) !important;
+  overflow: hidden;
+  transition: transform 0.2s ease;
 }
 .work-item:hover {
-  transform: translate(-3px, -3px);
-  box-shadow: 6px 6px 0px var(--ink-black);
+  transform: translateY(-4px);
+}
+.work-art {
+  border-radius: 18px;
+  margin: 10px 10px 0 10px;
 }
 .work-meta {
-  padding: 16px 18px !important;
-  border-top: 1.5px solid var(--border-sharp);
+  padding: 18px 20px !important;
+}
+.work-meta h3 {
+  font-weight: 700 !important;
 }
 
 /* ส่วน AI Rescale, ขั้นตอน, FAQ, ฟอร์มขอใบเสนอราคา และ Footer */
@@ -252,8 +336,8 @@ section[id="ai-rescale"],
 .process,
 .faq,
 .quote-section {
-  background: var(--bg-white) !important;
-  border-top: 1.5px solid var(--border-sharp);
+  background: var(--bg-pure) !important;
+  border-top: none !important;
 }
 
 .rescale-card,
@@ -261,55 +345,66 @@ section[id="ai-rescale"],
 .quote-form,
 .process-step,
 .faq-list details {
-  background: var(--bg-white) !important;
-  border: 1.5px solid var(--border-sharp) !important;
-  box-shadow: 6px 6px 0px var(--ink-black);
+  background: var(--card-gray) !important;
+  border: none !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: none !important;
+  color: var(--ink-dark) !important;
 }
 
 .dropzone,
 .upload-area,
 label[for="rescaleFile"] {
-  background: var(--surface-gray) !important;
-  border: 1.5px dashed var(--border-sharp) !important;
-  color: var(--ink-black) !important;
+  background: #ffffff !important;
+  border: 2px dashed #d4d4d8 !important;
+  border-radius: 18px !important;
+  color: var(--ink-dark) !important;
 }
 .dropzone:hover,
 .upload-area:hover,
 label[for="rescaleFile"]:hover {
-  background: #efeff2 !important;
+  border-color: var(--ink-dark) !important;
+  background: #fffdf0 !important;
 }
 
 input,
 select,
 textarea {
-  background: var(--bg-white) !important;
-  border: 1.5px solid var(--border-sharp) !important;
-  color: var(--ink-black) !important;
+  background: #ffffff !important;
+  border: 1px solid #e4e4e7 !important;
+  border-radius: 14px !important;
+  color: var(--ink-dark) !important;
 }
 input:focus,
 select:focus,
 textarea:focus {
   outline: none !important;
-  box-shadow: 3px 3px 0px var(--ink-black);
+  border-color: var(--ink-dark) !important;
 }
 
 button[type="submit"],
 #rescaleSubmit {
-  background: var(--ink-black) !important;
-  color: var(--bg-white) !important;
-  border: 1.5px solid var(--border-sharp) !important;
-  font-weight: 600 !important;
-  transition: all 0.15s ease;
+  background: var(--accent-yellow) !important;
+  color: var(--ink-dark) !important;
+  border: none !important;
+  border-radius: var(--radius-pill) !important;
+  font-weight: 700 !important;
 }
 button[type="submit"]:hover,
 #rescaleSubmit:hover {
-  background: var(--bg-white) !important;
-  color: var(--ink-black) !important;
-  box-shadow: 4px 4px 0px var(--ink-black);
+  background: var(--accent-yellow-hover) !important;
+  transform: translateY(-1px);
+}
+
+#downloadResult,
+#sendToLine {
+  border-radius: var(--radius-pill) !important;
 }
 
 .site-footer {
-  background: var(--surface-gray) !important;
-  border-top: 1.5px solid var(--border-sharp) !important;
-  color: var(--ink-black) !important;
+  background: var(--card-gray) !important;
+  border-top: none !important;
+  border-radius: 28px 28px 0 0;
+  margin-top: 40px;
+  color: var(--ink-muted) !important;
 }
