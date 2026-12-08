@@ -29,57 +29,58 @@ fileInput?.addEventListener('change', () => {
   results.hidden = true;
 });
 
-function crispUpscale(img, scale) {
-  let currCanvas = document.createElement('canvas');
-  currCanvas.width = img.naturalWidth;
-  currCanvas.height = img.naturalHeight;
-  currCanvas.getContext('2d').drawImage(img, 0, 0);
+function razorSharpUpscale(img, scale) {
+  const w = img.naturalWidth * scale;
+  const h = img.naturalHeight * scale;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, w, h);
 
-  // ขยายทีละ 2 เท่าแบบรักษารายละเอียดเส้นขอบสูงสุด
-  const steps = scale === 4 ? 2 : 1;
-  for (let s = 0; s < steps; s++) {
-    const nextW = currCanvas.width * 2;
-    const nextH = currCanvas.height * 2;
-    const nextCanvas = document.createElement('canvas');
-    nextCanvas.width = nextW;
-    nextCanvas.height = nextH;
-    const ctx = nextCanvas.getContext('2d');
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(currCanvas, 0, 0, nextW, nextH);
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const d = imgData.data;
 
-    // ดึงความคมชัดของเส้นขอบ (Unsharp Mask) ในแต่ละขั้นเพื่อลบความเบลอ
-    const imgData = ctx.getImageData(0, 0, nextW, nextH);
-    const src = imgData.data;
-    const out = ctx.createImageData(nextW, nextH);
-    const dst = out.data;
-    const amount = 0.55;
-
-    for (let y = 0; y < nextH; y++) {
-      for (let x = 0; x < nextW; x++) {
-        const i = (y * nextW + x) * 4;
-        if (x === 0 || y === 0 || x === nextW - 1 || y === nextH - 1) {
-          dst[i] = src[i]; dst[i + 1] = src[i + 1]; dst[i + 2] = src[i + 2]; dst[i + 3] = src[i + 3];
-          continue;
-        }
-        const up = ((y - 1) * nextW + x) * 4;
-        const dn = ((y + 1) * nextW + x) * 4;
-        const lt = (y * nextW + (x - 1)) * 4;
-        const rt = (y * nextW + (x + 1)) * 4;
-
-        for (let c = 0; c < 3; c++) {
-          const laplacian = 4 * src[i + c] - src[up + c] - src[dn + c] - src[lt + c] - src[rt + c];
-          const val = src[i + c] + laplacian * amount;
-          dst[i + c] = Math.min(255, Math.max(0, val));
-        }
-        dst[i + 3] = src[i + 3];
-      }
+  // คำนวณค่าความสว่างเฉลี่ยเพื่อใช้ปรับเส้นขอบให้คมกริบไร้รอยเบลอ
+  for (let i = 0; i < d.length; i += 4) {
+    for (let c = 0; c < 3; c++) {
+      let v = d[i + c] / 255;
+      // S-Curve ระดับสูง บีบความเบลอสีเทาตามขอบให้ตัดคมกริบ แต่คงความโค้งมนไว้
+      v = v < 0.5 ? 0.5 * Math.pow(2 * v, 2.4) : 1 - 0.5 * Math.pow(2 * (1 - v), 2.4);
+      d[i + c] = Math.round(v * 255);
     }
-    ctx.putImageData(out, 0, 0);
-    currCanvas = nextCanvas;
   }
+  ctx.putImageData(imgData, 0, 0);
 
-  return currCanvas;
+  // เก็บรายละเอียดเส้นขอบรอบสุดท้ายให้คมชัดสูงสุด
+  const src = ctx.getImageData(0, 0, w, h).data;
+  const out = ctx.createImageData(w, h);
+  const dst = out.data;
+  const amount = 0.75;
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const idx = (y * w + x) * 4;
+      if (x === 0 || y === 0 || x === w - 1 || y === h - 1) {
+        dst[idx] = src[idx]; dst[idx + 1] = src[idx + 1]; dst[idx + 2] = src[idx + 2]; dst[idx + 3] = src[idx + 3];
+        continue;
+      }
+      const up = ((y - 1) * w + x) * 4;
+      const dn = ((y + 1) * w + x) * 4;
+      const lt = (y * w + (x - 1)) * 4;
+      const rt = (y * w + (x + 1)) * 4;
+
+      for (let c = 0; c < 3; c++) {
+        const edge = 4 * src[idx + c] - src[up + c] - src[dn + c] - src[lt + c] - src[rt + c];
+        dst[idx + c] = Math.min(255, Math.max(0, src[idx + c] + edge * amount));
+      }
+      dst[idx + 3] = src[idx + 3];
+    }
+  }
+  ctx.putImageData(out, 0, 0);
+  return canvas;
 }
 
 rescaleForm?.addEventListener('submit', async (event) => {
@@ -96,8 +97,8 @@ rescaleForm?.addEventListener('submit', async (event) => {
   }
 
   submitBtn.disabled = true;
-  submitBtn.textContent = 'กำลังเพิ่มความคมชัด...';
-  statusEl.textContent = 'กำลังขยายความละเอียดเต็มขนาดและดึงเส้นขอบให้คมชัด...';
+  submitBtn.textContent = 'กำลังปรับเส้นขอบให้คมกริบ...';
+  statusEl.textContent = 'กำลังขยายความละเอียดและบีบความฟุ้งเบลอตามขอบภาพ...';
   results.hidden = true;
 
   try {
@@ -109,7 +110,7 @@ rescaleForm?.addEventListener('submit', async (event) => {
     await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; });
 
     await new Promise(r => setTimeout(r, 60));
-    const finalCanvas = crispUpscale(img, scale);
+    const finalCanvas = razorSharpUpscale(img, scale);
     resultUrl = finalCanvas.toDataURL('image/png');
 
     document.getElementById('resultPreview').src = resultUrl;
@@ -117,7 +118,7 @@ rescaleForm?.addEventListener('submit', async (event) => {
     dl.href = resultUrl;
     dl.download = `${originalName}-flawless-${scale}x.png`;
     results.hidden = false;
-    statusEl.textContent = `เสร็จแล้ว! ขยายความละเอียดเต็มขนาด ${scale}x (${finalCanvas.width}×${finalCanvas.height} px) เรียบร้อย`;
+    statusEl.textContent = `เสร็จแล้ว! ขยายความละเอียด ${scale}x (${finalCanvas.width}×${finalCanvas.height} px) พร้อมตัดขอบคมชัดเรียบร้อย`;
   } catch (err) {
     console.error(err);
     statusEl.textContent = 'เกิดข้อผิดพลาดในการประมวลผลภาพ กรุณาลองใหม่อีกครั้ง';
