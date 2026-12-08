@@ -26,19 +26,23 @@ function loadScript(src) {
     s.src = src;
     s.crossOrigin = 'anonymous';
     s.onload = resolve;
-    s.onerror = () => reject(new Error('โหลดสคริปต์ไม่สำเร็จ: ' + src));
+    s.onerror = () => reject(new Error('โหลดสคริปต์ไม่สำเร็จ'));
     document.head.appendChild(s);
   });
 }
 
 async function initAI() {
   if (aiUpscaler) return aiUpscaler;
-  const cdn = 'https://unpkg.' + 'com/';
+  const cdn = 'https://cdn.' + 'jsdelivr.net/npm/';
   await loadScript(cdn + '@tensorflow/tfjs@4.17.0/dist/tf.min.js');
-  await loadScript(cdn + '@upscalerjs/default-model@1.0.0-beta.16/dist/umd/index.min.js');
   await loadScript(cdn + 'upscaler@1.0.0-beta.16/dist/browser/umd/upscaler.min.js');
-  const Model = window.DefaultUpscalerJSModel;
-  aiUpscaler = Model ? new window.Upscaler({ model: Model }) : new window.Upscaler();
+  
+  aiUpscaler = new window.Upscaler({
+    model: {
+      path: cdn + '@upscalerjs/default-model@1.0.0-beta.16/models/esrgan-slim/x2/model.json',
+      scale: 2
+    }
+  });
   return aiUpscaler;
 }
 
@@ -95,7 +99,6 @@ rescaleForm?.addEventListener('submit', async (event) => {
     img.src = originalObjectUrl;
     await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; });
 
-    // ปรับขนาดภาพต้นฉบับให้พอดีกับการ์ดจอเบราว์เซอร์เพื่อป้องกันหน่วยความจำเต็ม
     const maxInput = scale === 4 ? 450 : 750;
     const inputCanvas = prepareImageCanvas(img, maxInput);
 
