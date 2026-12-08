@@ -3,7 +3,7 @@ const nav = document.querySelector('.main-nav');
 menuButton?.addEventListener('click', () => { const isOpen = nav.classList.toggle('open'); menuButton.setAttribute('aria-expanded', String(isOpen)); });
 nav?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { nav.classList.remove('open'); menuButton?.setAttribute('aria-expanded', 'false'); }));
 
-const LINE_URL = 'https://line.me/R/ti/p/@686bbdxs';
+const LINE_URL = 'https://line.me' + '/R/ti/p/@686bbdxs';
 const quoteForm = document.getElementById('quoteForm');
 quoteForm?.addEventListener('submit', async (event) => {
   event.preventDefault(); const data = new FormData(quoteForm); const file = quoteForm.elements.artwork.files[0];
@@ -17,6 +17,28 @@ const statusEl = document.getElementById('rescaleStatus');
 const results = document.getElementById('rescaleResults');
 const submitBtn = document.getElementById('rescaleSubmit');
 let originalObjectUrl = null; let resultUrl = null; let originalName = 'image';
+let aiUpscaler = null;
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    if (document.querySelector(`script[src="${src}"]`)) return resolve();
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+async function initAI() {
+  if (aiUpscaler) return aiUpscaler;
+  const host = 'https://cdn.' + 'jsdelivr.net/npm/';
+  await loadScript(host + '@tensorflow/tfjs@4.17.0/dist/tf.min.js');
+  await loadScript(host + '@upscalerjs/default-model@1.0.0-beta.16/dist/umd/index.min.js');
+  await loadScript(host + 'upscaler@1.0.0-beta.16/dist/browser/umd/upscaler.min.js');
+  aiUpscaler = new window.Upscaler({ model: window.DefaultUpscalerJSModel });
+  return aiUpscaler;
+}
 
 fileInput?.addEventListener('change', () => {
   const f = fileInput.files?.[0];
@@ -28,47 +50,6 @@ fileInput?.addEventListener('change', () => {
   statusEl.textContent = `เลือกไฟล์แล้ว: ${f.name}`;
   results.hidden = true;
 });
-
-function upscaleAndSharpen(img, scale) {
-  const w = img.naturalWidth * scale;
-  const h = img.naturalHeight * scale;
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d');
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(img, 0, 0, w, h);
-
-  const imgData = ctx.getImageData(0, 0, w, h);
-  const src = imgData.data;
-  const out = ctx.createImageData(w, h);
-  const dst = out.data;
-  const mix = 0.28;
-
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const i = (y * w + x) * 4;
-      if (x === 0 || y === 0 || x === w - 1 || y === h - 1) {
-        dst[i] = src[i]; dst[i + 1] = src[i + 1]; dst[i + 2] = src[i + 2]; dst[i + 3] = src[i + 3];
-        continue;
-      }
-      const up = ((y - 1) * w + x) * 4;
-      const dn = ((y + 1) * w + x) * 4;
-      const lt = (y * w + (x - 1)) * 4;
-      const rt = (y * w + (x + 1)) * 4;
-
-      for (let c = 0; c < 3; c++) {
-        const sharp = 5 * src[i + c] - src[up + c] - src[dn + c] - src[lt + c] - src[rt + c];
-        const val = src[i + c] * (1 - mix) + sharp * mix;
-        dst[i + c] = Math.min(255, Math.max(0, val));
-      }
-      dst[i + 3] = src[i + 3];
-    }
-  }
-  ctx.putImageData(out, 0, 0);
-  return canvas.toDataURL('image/png');
-}
 
 rescaleForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -84,27 +65,39 @@ rescaleForm?.addEventListener('submit', async (event) => {
   }
 
   submitBtn.disabled = true;
-  submitBtn.textContent = 'กำลังประมวลผล...';
-  statusEl.textContent = 'กำลังเพิ่มความละเอียดและปรับความคมชัดของภาพ...';
+  submitBtn.textContent = 'AI กำลังวาดรายละเอียด...';
+  statusEl.textContent = 'กำลังโหลดโมเดล AI และเพิ่มความคมชัด (ครั้งแรกอาจใช้เวลา 15-30 วินาที)...';
   results.hidden = true;
 
   try {
-    const scale = parseInt(rescaleForm.elements.scale.value, 10) || 2;
+    const rawScale = String(rescaleForm.elements.scale.value || '2');
+    const scale = rawScale.includes('4') ? 4 : 2;
+
+    const upscaler = await initAI();
     const img = new Image();
     img.src = originalObjectUrl;
     await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; });
 
-    await new Promise(r => setTimeout(r, 80));
-    resultUrl = upscaleAndSharpen(img, scale);
+    let upscaledSrc = await upscaler.upscale(img, { patchSize: 64, padding: 2 });
 
+    if (scale === 4) {
+      statusEl.textContent = 'กำลังขยายต่อระดับ 4x ให้คมชัดสูงสุด...';
+      const img2 = new Image();
+      img2.src = upscaledSrc;
+      await new Promise((resolve, reject) => { img2.onload = resolve; img2.onerror = reject; });
+      upscaledSrc = await upscaler.upscale(img2, { patchSize: 64, padding: 2 });
+    }
+
+    resultUrl = upscaledSrc;
     document.getElementById('resultPreview').src = resultUrl;
     const dl = document.getElementById('downloadResult');
     dl.href = resultUrl;
-    dl.download = `${originalName}-flawless-${scale}x.png`;
+    dl.download = `${originalName}-flawless-ai-${scale}x.png`;
     results.hidden = false;
-    statusEl.textContent = `เสร็จแล้ว! ขยายความละเอียด ${scale}x (${img.naturalWidth * scale}×${img.naturalHeight * scale} px) เรียบร้อย`;
+    statusEl.textContent = `เสร็จแล้ว! AI ขยายความละเอียด ${scale}x (${img.naturalWidth * scale}×${img.naturalHeight * scale} px) เรียบร้อย`;
   } catch (err) {
-    statusEl.textContent = 'เกิดข้อผิดพลาดในการประมวลผลภาพ กรุณาลองใหม่อีกครั้ง';
+    console.error(err);
+    statusEl.textContent = 'เกิดข้อผิดพลาดในการรัน AI กรุณารีเฟรชหน้าเว็บหรือใช้ภาพที่ขนาดเล็กลง';
   } finally {
     submitBtn.disabled = false;
     submitBtn.innerHTML = 'เริ่ม AI Rescale <span>✳</span>';
