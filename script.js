@@ -24,20 +24,37 @@ function loadScript(src) {
     if (document.querySelector(`script[src="${src}"]`)) return resolve();
     const s = document.createElement('script');
     s.src = src;
+    s.crossOrigin = 'anonymous';
     s.onload = resolve;
-    s.onerror = reject;
+    s.onerror = () => reject(new Error('โหลดสคริปต์ไม่สำเร็จ: ' + src));
     document.head.appendChild(s);
   });
 }
 
 async function initAI() {
   if (aiUpscaler) return aiUpscaler;
-  const host = 'https://cdn.' + 'jsdelivr.net/npm/';
-  await loadScript(host + '@tensorflow/tfjs@4.17.0/dist/tf.min.js');
-  await loadScript(host + '@upscalerjs/default-model@1.0.0-beta.16/dist/umd/index.min.js');
-  await loadScript(host + 'upscaler@1.0.0-beta.16/dist/browser/umd/upscaler.min.js');
-  aiUpscaler = new window.Upscaler({ model: window.DefaultUpscalerJSModel });
+  const cdn = 'https://unpkg.' + 'com/';
+  await loadScript(cdn + '@tensorflow/tfjs@4.17.0/dist/tf.min.js');
+  await loadScript(cdn + '@upscalerjs/default-model@1.0.0-beta.16/dist/umd/index.min.js');
+  await loadScript(cdn + 'upscaler@1.0.0-beta.16/dist/browser/umd/upscaler.min.js');
+  const Model = window.DefaultUpscalerJSModel;
+  aiUpscaler = Model ? new window.Upscaler({ model: Model }) : new window.Upscaler();
   return aiUpscaler;
+}
+
+function prepareImageCanvas(img, maxDim) {
+  let w = img.naturalWidth;
+  let h = img.naturalHeight;
+  if (w > maxDim || h > maxDim) {
+    const ratio = Math.min(maxDim / w, maxDim / h);
+    w = Math.round(w * ratio);
+    h = Math.round(h * ratio);
+  }
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  c.getContext('2d').drawImage(img, 0, 0, w, h);
+  return c;
 }
 
 fileInput?.addEventListener('change', () => {
@@ -65,7 +82,7 @@ rescaleForm?.addEventListener('submit', async (event) => {
   }
 
   submitBtn.disabled = true;
-  submitBtn.textContent = 'AI กำลังวาดรายละเอียด...';
+  submitBtn.textContent = 'AI กำลังประมวลผล...';
   statusEl.textContent = 'กำลังโหลดโมเดล AI และเพิ่มความคมชัด (ครั้งแรกอาจใช้เวลา 15-30 วินาที)...';
   results.hidden = true;
 
@@ -78,7 +95,11 @@ rescaleForm?.addEventListener('submit', async (event) => {
     img.src = originalObjectUrl;
     await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; });
 
-    let upscaledSrc = await upscaler.upscale(img, { patchSize: 64, padding: 2 });
+    // ปรับขนาดภาพต้นฉบับให้พอดีกับการ์ดจอเบราว์เซอร์เพื่อป้องกันหน่วยความจำเต็ม
+    const maxInput = scale === 4 ? 450 : 750;
+    const inputCanvas = prepareImageCanvas(img, maxInput);
+
+    let upscaledSrc = await upscaler.upscale(inputCanvas, { patchSize: 64, padding: 2 });
 
     if (scale === 4) {
       statusEl.textContent = 'กำลังขยายต่อระดับ 4x ให้คมชัดสูงสุด...';
@@ -88,16 +109,20 @@ rescaleForm?.addEventListener('submit', async (event) => {
       upscaledSrc = await upscaler.upscale(img2, { patchSize: 64, padding: 2 });
     }
 
+    const outImg = new Image();
+    outImg.src = upscaledSrc;
+    await new Promise((resolve) => { outImg.onload = resolve; });
+
     resultUrl = upscaledSrc;
     document.getElementById('resultPreview').src = resultUrl;
     const dl = document.getElementById('downloadResult');
     dl.href = resultUrl;
     dl.download = `${originalName}-flawless-ai-${scale}x.png`;
     results.hidden = false;
-    statusEl.textContent = `เสร็จแล้ว! AI ขยายความละเอียด ${scale}x (${img.naturalWidth * scale}×${img.naturalHeight * scale} px) เรียบร้อย`;
+    statusEl.textContent = `เสร็จแล้ว! AI ขยายความละเอียด ${scale}x (${outImg.naturalWidth}×${outImg.naturalHeight} px) เรียบร้อย`;
   } catch (err) {
     console.error(err);
-    statusEl.textContent = 'เกิดข้อผิดพลาดในการรัน AI กรุณารีเฟรชหน้าเว็บหรือใช้ภาพที่ขนาดเล็กลง';
+    statusEl.textContent = 'เกิดข้อผิดพลาด: ' + (err.message || 'กรุณารีเฟรชหน้าเว็บแล้วลองใหม่อีกครั้ง');
   } finally {
     submitBtn.disabled = false;
     submitBtn.innerHTML = 'เริ่ม AI Rescale <span>✳</span>';
