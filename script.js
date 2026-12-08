@@ -35,14 +35,12 @@ async function initAI() {
   if (aiUpscaler) return aiUpscaler;
   const cdn = 'https://cdn.' + 'jsdelivr.net/npm/';
   await loadScript(cdn + '@tensorflow/tfjs@4.17.0/dist/tf.min.js');
-  await loadScript(cdn + 'upscaler@1.0.0-beta.16/dist/browser/umd/upscaler.min.js');
+  await loadScript(cdn + '@upscalerjs/default-model@latest/dist/umd/index.min.js');
+  await loadScript(cdn + 'upscaler@latest/dist/browser/umd/upscaler.min.js');
   
-  aiUpscaler = new window.Upscaler({
-    model: {
-      path: cdn + '@upscalerjs/default-model@1.0.0-beta.16/models/esrgan-slim/x2/model.json',
-      scale: 2
-    }
-  });
+  const UpscalerClass = window.Upscaler?.default || window.Upscaler;
+  const DefaultModel = window.DefaultUpscalerJSModel?.default || window.DefaultUpscalerJSModel;
+  aiUpscaler = DefaultModel ? new UpscalerClass({ model: DefaultModel }) : new UpscalerClass();
   return aiUpscaler;
 }
 
