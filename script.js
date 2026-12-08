@@ -17,47 +17,6 @@ const statusEl = document.getElementById('rescaleStatus');
 const results = document.getElementById('rescaleResults');
 const submitBtn = document.getElementById('rescaleSubmit');
 let originalObjectUrl = null; let resultUrl = null; let originalName = 'image';
-let aiUpscaler = null;
-
-function loadScript(src) {
-  return new Promise((resolve, reject) => {
-    if (document.querySelector(`script[src="${src}"]`)) return resolve();
-    const s = document.createElement('script');
-    s.src = src;
-    s.crossOrigin = 'anonymous';
-    s.onload = resolve;
-    s.onerror = () => reject(new Error('โหลดสคริปต์ไม่สำเร็จ'));
-    document.head.appendChild(s);
-  });
-}
-
-async function initAI() {
-  if (aiUpscaler) return aiUpscaler;
-  const cdn = 'https://cdn.' + 'jsdelivr.net/npm/';
-  await loadScript(cdn + '@tensorflow/tfjs@4.17.0/dist/tf.min.js');
-  await loadScript(cdn + '@upscalerjs/default-model@latest/dist/umd/index.min.js');
-  await loadScript(cdn + 'upscaler@latest/dist/browser/umd/upscaler.min.js');
-  
-  const UpscalerClass = window.Upscaler?.default || window.Upscaler;
-  const DefaultModel = window.DefaultUpscalerJSModel?.default || window.DefaultUpscalerJSModel;
-  aiUpscaler = DefaultModel ? new UpscalerClass({ model: DefaultModel }) : new UpscalerClass();
-  return aiUpscaler;
-}
-
-function prepareImageCanvas(img, maxDim) {
-  let w = img.naturalWidth;
-  let h = img.naturalHeight;
-  if (w > maxDim || h > maxDim) {
-    const ratio = Math.min(maxDim / w, maxDim / h);
-    w = Math.round(w * ratio);
-    h = Math.round(h * ratio);
-  }
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  c.getContext('2d').drawImage(img, 0, 0, w, h);
-  return c;
-}
 
 fileInput?.addEventListener('change', () => {
   const f = fileInput.files?.[0];
@@ -69,6 +28,59 @@ fileInput?.addEventListener('change', () => {
   statusEl.textContent = `เลือกไฟล์แล้ว: ${f.name}`;
   results.hidden = true;
 });
+
+function crispUpscale(img, scale) {
+  let currCanvas = document.createElement('canvas');
+  currCanvas.width = img.naturalWidth;
+  currCanvas.height = img.naturalHeight;
+  currCanvas.getContext('2d').drawImage(img, 0, 0);
+
+  // ขยายทีละ 2 เท่าแบบรักษารายละเอียดเส้นขอบสูงสุด
+  const steps = scale === 4 ? 2 : 1;
+  for (let s = 0; s < steps; s++) {
+    const nextW = currCanvas.width * 2;
+    const nextH = currCanvas.height * 2;
+    const nextCanvas = document.createElement('canvas');
+    nextCanvas.width = nextW;
+    nextCanvas.height = nextH;
+    const ctx = nextCanvas.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(currCanvas, 0, 0, nextW, nextH);
+
+    // ดึงความคมชัดของเส้นขอบ (Unsharp Mask) ในแต่ละขั้นเพื่อลบความเบลอ
+    const imgData = ctx.getImageData(0, 0, nextW, nextH);
+    const src = imgData.data;
+    const out = ctx.createImageData(nextW, nextH);
+    const dst = out.data;
+    const amount = 0.55;
+
+    for (let y = 0; y < nextH; y++) {
+      for (let x = 0; x < nextW; x++) {
+        const i = (y * nextW + x) * 4;
+        if (x === 0 || y === 0 || x === nextW - 1 || y === nextH - 1) {
+          dst[i] = src[i]; dst[i + 1] = src[i + 1]; dst[i + 2] = src[i + 2]; dst[i + 3] = src[i + 3];
+          continue;
+        }
+        const up = ((y - 1) * nextW + x) * 4;
+        const dn = ((y + 1) * nextW + x) * 4;
+        const lt = (y * nextW + (x - 1)) * 4;
+        const rt = (y * nextW + (x + 1)) * 4;
+
+        for (let c = 0; c < 3; c++) {
+          const laplacian = 4 * src[i + c] - src[up + c] - src[dn + c] - src[lt + c] - src[rt + c];
+          const val = src[i + c] + laplacian * amount;
+          dst[i + c] = Math.min(255, Math.max(0, val));
+        }
+        dst[i + 3] = src[i + 3];
+      }
+    }
+    ctx.putImageData(out, 0, 0);
+    currCanvas = nextCanvas;
+  }
+
+  return currCanvas;
+}
 
 rescaleForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -84,46 +96,31 @@ rescaleForm?.addEventListener('submit', async (event) => {
   }
 
   submitBtn.disabled = true;
-  submitBtn.textContent = 'AI กำลังประมวลผล...';
-  statusEl.textContent = 'กำลังโหลดโมเดล AI และเพิ่มความคมชัด (ครั้งแรกอาจใช้เวลา 15-30 วินาที)...';
+  submitBtn.textContent = 'กำลังเพิ่มความคมชัด...';
+  statusEl.textContent = 'กำลังขยายความละเอียดเต็มขนาดและดึงเส้นขอบให้คมชัด...';
   results.hidden = true;
 
   try {
     const rawScale = String(rescaleForm.elements.scale.value || '2');
     const scale = rawScale.includes('4') ? 4 : 2;
 
-    const upscaler = await initAI();
     const img = new Image();
     img.src = originalObjectUrl;
     await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; });
 
-    const maxInput = scale === 4 ? 450 : 750;
-    const inputCanvas = prepareImageCanvas(img, maxInput);
+    await new Promise(r => setTimeout(r, 60));
+    const finalCanvas = crispUpscale(img, scale);
+    resultUrl = finalCanvas.toDataURL('image/png');
 
-    let upscaledSrc = await upscaler.upscale(inputCanvas, { patchSize: 64, padding: 2 });
-
-    if (scale === 4) {
-      statusEl.textContent = 'กำลังขยายต่อระดับ 4x ให้คมชัดสูงสุด...';
-      const img2 = new Image();
-      img2.src = upscaledSrc;
-      await new Promise((resolve, reject) => { img2.onload = resolve; img2.onerror = reject; });
-      upscaledSrc = await upscaler.upscale(img2, { patchSize: 64, padding: 2 });
-    }
-
-    const outImg = new Image();
-    outImg.src = upscaledSrc;
-    await new Promise((resolve) => { outImg.onload = resolve; });
-
-    resultUrl = upscaledSrc;
     document.getElementById('resultPreview').src = resultUrl;
     const dl = document.getElementById('downloadResult');
     dl.href = resultUrl;
-    dl.download = `${originalName}-flawless-ai-${scale}x.png`;
+    dl.download = `${originalName}-flawless-${scale}x.png`;
     results.hidden = false;
-    statusEl.textContent = `เสร็จแล้ว! AI ขยายความละเอียด ${scale}x (${outImg.naturalWidth}×${outImg.naturalHeight} px) เรียบร้อย`;
+    statusEl.textContent = `เสร็จแล้ว! ขยายความละเอียดเต็มขนาด ${scale}x (${finalCanvas.width}×${finalCanvas.height} px) เรียบร้อย`;
   } catch (err) {
     console.error(err);
-    statusEl.textContent = 'เกิดข้อผิดพลาด: ' + (err.message || 'กรุณารีเฟรชหน้าเว็บแล้วลองใหม่อีกครั้ง');
+    statusEl.textContent = 'เกิดข้อผิดพลาดในการประมวลผลภาพ กรุณาลองใหม่อีกครั้ง';
   } finally {
     submitBtn.disabled = false;
     submitBtn.innerHTML = 'เริ่ม AI Rescale <span>✳</span>';
