@@ -171,3 +171,115 @@ const notesEl = document.getElementById('orderNotes');
 if (notesEl) notesEl.addEventListener('input', updateLineLink);
 
 calculatePrice();
+// === AI UPSCALE MODULE ===
+let upSourceImg = null;
+let upScale = 2;
+let upResultDataUrl = '';
+
+function switchTab(tab) {
+  const mainEl = document.querySelector('main.container');
+  const upEl = document.getElementById('upscaleSection');
+  const btnOrder = document.getElementById('navOrderBtn');
+  const btnUp = document.getElementById('navUpscaleBtn');
+
+  if (tab === 'upscale') {
+    mainEl.style.display = 'none';
+    upEl.style.display = 'block';
+    btnOrder.classList.remove('active');
+    btnUp.classList.add('active');
+  } else {
+    mainEl.style.display = 'block';
+    upEl.style.display = 'none';
+    btnOrder.classList.add('active');
+    btnUp.classList.remove('active');
+  }
+}
+
+function setUpscaleFactor(btn, factor) {
+  document.querySelectorAll('#scaleGroup .pill-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  upScale = factor;
+}
+
+function triggerUpscaleFile() {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = 'image/*';
+  inp.onchange = function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    document.getElementById('upFileName').textContent = 'ไฟล์ที่เลือก: ' + file.name;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        upSourceImg = img;
+        document.getElementById('origDim').textContent = img.width + ' x ' + img.height + ' px';
+        document.getElementById('upPreviewImg').src = ev.target.result;
+        document.getElementById('upPreviewImg').style.display = 'block';
+        document.getElementById('upPlaceholder').style.display = 'none';
+        processUpscale();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+  inp.click();
+}
+
+function processUpscale() {
+  if (!upSourceImg) return alert('กรุณาเลือกรูปภาพก่อนครับ');
+  const canvas = document.createElement('canvas');
+  const w = upSourceImg.width * upScale;
+  const h = upSourceImg.height * upScale;
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(upSourceImg, 0, 0, w, h);
+
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const data = imgData.data;
+  const copy = new Uint8ClampedArray(data);
+  const mix = 0.25;
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const i = (y * w + x) * 4;
+      for (let c = 0; c < 3; c++) {
+        const val = 5 * copy[i + c]
+          - copy[((y - 1) * w + x) * 4 + c]
+          - copy[((y + 1) * w + x) * 4 + c]
+          - copy[(y * w + (x - 1)) * 4 + c]
+          - copy[(y * w + (x + 1)) * 4 + c];
+        data[i + c] = copy[i + c] * (1 - mix) + val * mix;
+      }
+    }
+  }
+  ctx.putImageData(imgData, 0, 0);
+
+  upResultDataUrl = canvas.toDataURL('image/png');
+  document.getElementById('upPreviewImg').src = upResultDataUrl;
+  document.getElementById('newDim').textContent = w + ' x ' + h + ' px (' + upScale + 'x)';
+  document.getElementById('downloadUpBtn').style.display = 'block';
+  document.getElementById('useForStickerBtn').style.display = 'block';
+}
+
+function downloadUpscaled() {
+  if (!upResultDataUrl) return;
+  const a = document.createElement('a');
+  a.href = upResultDataUrl;
+  a.download = 'flawless-upscaled-' + upScale + 'x.png';
+  a.click();
+}
+
+function useUpscaledForSticker() {
+  if (!upResultDataUrl) return;
+  const img = document.getElementById('previewImg');
+  img.src = upResultDataUrl;
+  img.style.display = 'block';
+  document.getElementById('placeholderText').style.display = 'none';
+  document.getElementById('fileNameDisplay').textContent = 'ใช้ภาพที่ Upscale ' + upScale + 'x แล้ว';
+  switchTab('order');
+}
+
