@@ -239,20 +239,25 @@ function processUpscale() {
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(upSourceImg, 0, 0, w, h);
 
+  // Unsharp Mask สำหรับรีดขอบตัวอักษรและโลโก้ให้คมขึ้น
   const imgData = ctx.getImageData(0, 0, w, h);
   const data = imgData.data;
   const copy = new Uint8ClampedArray(data);
-  const mix = 0.25;
+  const strength = 0.65;
+
   for (let y = 1; y < h - 1; y++) {
     for (let x = 1; x < w - 1; x++) {
       const i = (y * w + x) * 4;
       for (let c = 0; c < 3; c++) {
-        const val = 5 * copy[i + c]
-          - copy[((y - 1) * w + x) * 4 + c]
-          - copy[((y + 1) * w + x) * 4 + c]
-          - copy[(y * w + (x - 1)) * 4 + c]
-          - copy[(y * w + (x + 1)) * 4 + c];
-        data[i + c] = copy[i + c] * (1 - mix) + val * mix;
+        const center = copy[i + c];
+        const neighbors = (
+          copy[((y - 1) * w + x) * 4 + c] +
+          copy[((y + 1) * w + x) * 4 + c] +
+          copy[(y * w + (x - 1)) * 4 + c] +
+          copy[(y * w + (x + 1)) * 4 + c]
+        ) / 4;
+        const diff = center - neighbors;
+        data[i + c] = Math.min(255, Math.max(0, center + diff * strength));
       }
     }
   }
@@ -264,6 +269,7 @@ function processUpscale() {
   document.getElementById('downloadUpBtn').style.display = 'block';
   document.getElementById('useForStickerBtn').style.display = 'block';
 }
+
 
 function downloadUpscaled() {
   if (!upResultDataUrl) return;
