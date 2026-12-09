@@ -4,422 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Flawless.Store — สั่งผลิตสติกเกอร์ออนไลน์</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
-  <style>
-    :root {
-      --bg-canvas: #f8f8fa;
-      --bg-card: #ffffff;
-      --bg-input: #f4f4f5;
-      --text-primary: #09090b;
-      --text-secondary: #71717a;
-      --border-color: #e4e4e7;
-      --black: #18181b;
-      --black-hover: #27272a;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: "DM Sans", "Noto Sans Thai", sans-serif;
-      background-color: var(--bg-canvas);
-      color: var(--text-primary);
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .navbar {
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-color);
-      padding: 16px 5%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 16px;
-      letter-spacing: -0.02em;
-    }
-
-    .brand-icon {
-      width: 32px;
-      height: 32px;
-      background: var(--black);
-      color: #fff;
-      border-radius: 8px;
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-    }
-
-    .nav-badge {
-      font-size: 12px;
-      font-weight: 500;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--bg-input);
-      border: 1px solid var(--border-color);
-      color: var(--text-primary);
-    }
-
-    .container {
-      max-width: 1120px;
-      margin: 32px auto 80px;
-      padding: 0 20px;
-    }
-
-    .page-header {
-      margin-bottom: 28px;
-    }
-
-    .page-header h1 {
-      font-size: clamp(24px, 4vw, 32px);
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      margin-bottom: 6px;
-    }
-
-    .page-header p {
-      color: var(--text-secondary);
-      font-size: 14px;
-    }
-
-    .app-grid {
-      display: grid;
-      grid-template-columns: 1.25fr 0.85fr;
-      gap: 24px;
-      align-items: start;
-    }
-
-    @media (max-width: 860px) {
-      .app-grid { grid-template-columns: 1fr; }
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 20px;
-      padding: 28px;
-      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.03);
-      margin-bottom: 20px;
-    }
-
-    .card-header {
-      margin-bottom: 20px;
-    }
-
-    .card-title {
-      font-size: 16px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-
-    .card-subtitle {
-      font-size: 13px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    .pill-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 24px;
-    }
-
-    .pill-option {
-      cursor: pointer;
-    }
-
-    .pill-option input {
-      display: none;
-    }
-
-    .pill-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 500;
-      background: #ffffff;
-      border: 1px solid var(--border-color);
-      color: var(--text-primary);
-      transition: all 0.15s ease;
-      user-select: none;
-    }
-
-    .pill-option input:checked + .pill-label {
-      background: var(--black);
-      color: #ffffff;
-      border-color: var(--black);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-    }
-
-    .pill-label:hover {
-      border-color: #a1a1aa;
-    }
-
-    .slider-block {
-      margin-bottom: 24px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .slider-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 14px;
-    }
-
-    .slider-value {
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-    }
-
-    input[type="range"] {
-      -webkit-appearance: none;
-      width: 100%;
-      height: 6px;
-      background: var(--bg-input);
-      border-radius: 999px;
-      outline: none;
-    }
-
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: var(--black);
-      cursor: pointer;
-      border: 3px solid #fff;
-      box-shadow: 0 0 0 1px var(--black), 0 2px 6px rgba(0,0,0,0.2);
-    }
-
-    .slider-limits {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-top: 8px;
-      font-weight: 500;
-    }
-
-    .upload-area {
-      border: 1.5px dashed #d4d4d8;
-      background: var(--bg-input);
-      border-radius: 16px;
-      padding: 28px 20px;
-      text-align: center;
-      cursor: pointer;
-      transition: 0.2s;
-      position: relative;
-      margin-bottom: 20px;
-    }
-
-    .upload-area:hover {
-      border-color: var(--black);
-      background: #f0f0f2;
-    }
-
-    .upload-area input {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      cursor: pointer;
-    }
-
-    .upload-icon {
-      font-size: 24px;
-      margin-bottom: 8px;
-    }
-
-    .form-group {
-      margin-bottom: 8px;
-    }
-
-    .form-label {
-      display: block;
-      font-size: 13px;
-      font-weight: 500;
-      margin-bottom: 8px;
-    }
-
-    .input-field {
-      width: 100%;
-      padding: 12px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-input);
-      font-family: inherit;
-      font-size: 14px;
-      color: var(--text-primary);
-      outline: none;
-      transition: 0.15s;
-    }
-
-    .input-field:focus {
-      background: #ffffff;
-      border-color: var(--black);
-    }
-
-    .summary-card {
-      position: sticky;
-      top: 88px;
-    }
-
-    .preview-box {
-      background-color: #f4f4f5;
-      background-image: radial-gradient(#d4d4d8 1px, transparent 1px);
-      background-size: 14px 14px;
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      height: 220px;
-      display: grid;
-      place-items: center;
-      margin-bottom: 20px;
-      overflow: hidden;
-      padding: 16px;
-    }
-
-    .sticker-mockup {
-      width: 140px;
-      height: 140px;
-      background: #fff;
-      padding: 10px;
-      border-radius: 28px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      transition: all 0.25s ease;
-    }
-
-    .sticker-mockup.circle { border-radius: 50%; }
-    .sticker-mockup.square { border-radius: 8px; }
-    .sticker-mockup.diecut { border-radius: 32px; }
-
-    .sticker-mockup img {
-      max-width: 100%;
-      max-height: 115px;
-      object-fit: contain;
-      border-radius: inherit;
-    }
-
-    .price-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      color: var(--text-secondary);
-      margin-bottom: 10px;
-    }
-
-    .price-row strong {
-      color: var(--text-primary);
-      font-weight: 500;
-    }
-
-    .price-total {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      padding-top: 16px;
-      margin-top: 16px;
-      border-top: 1px solid var(--border-color);
-      margin-bottom: 20px;
-    }
-
-    .price-total span:first-child {
-      font-weight: 600;
-      font-size: 15px;
-    }
-
-    .total-amount {
-      font-size: 32px;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-    }
-
-    .btn-primary {
-      width: 100%;
-      padding: 14px 24px;
-      border-radius: 999px;
-      background: var(--black);
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 600;
-      border: none;
-      cursor: pointer;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-      transition: 0.2s;
-      margin-bottom: 10px;
-    }
-
-    .btn-primary:hover {
-      background: var(--black-hover);
-      transform: translateY(-1px);
-    }
-
-    .btn-secondary {
-      width: 100%;
-      padding: 12px 24px;
-      border-radius: 999px;
-      background: #ffffff;
-      color: var(--text-primary);
-      font-size: 13px;
-      font-weight: 500;
-      border: 1px solid var(--border-color);
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .btn-secondary:hover {
-      background: var(--bg-input);
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      background: var(--black);
-      color: #fff;
-      padding: 12px 20px;
-      border-radius: 999px;
-      font-size: 13px;
-      opacity: 0;
-      pointer-events: none;
-      transition: 0.3s;
-      z-index: 100;
-    }
-    .toast.show { opacity: 1; }
-  </style>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
   <header class="navbar">
-    <div class="brand">
-      <div class="brand-icon">F</div>
-      <span>Flawless.Store</span>
-    </div>
+    <div class="brand"><div class="brand-icon">F</div><span>Flawless.Store</span></div>
     <div class="nav-badge">ระบบประเมินราคา & สั่งผลิตอัตโนมัติ</div>
   </header>
 
@@ -436,7 +26,90 @@
             <div class="card-title">1. รูปทรงและเนื้อสติกเกอร์</div>
             <div class="card-subtitle">เลือกสไตล์การตัดและวัสดุที่เหมาะกับงานของคุณ</div>
           </div>
+          <span class="form-label">รูปทรงการตัด (Shape)</span>
+          <div class="pill-group" id="shapeGroup">
+            <button type="button" class="pill-btn active" onclick="selectShape(this, 'diecut', 'ไดคัทตามทรง (Die-cut)')">ไดคัทตามทรง (Die-cut)</button>
+            <button type="button" class="pill-btn" onclick="selectShape(this, 'circle', 'วงกลม (Circle)')">วงกลม (Circle)</button>
+            <button type="button" class="pill-btn" onclick="selectShape(this, 'square', 'สี่เหลี่ยม (Square)')">สี่เหลี่ยม (Square)</button>
+          </div>
+          <span class="form-label">เนื้อสติกเกอร์ (Material)</span>
+          <div class="pill-group" id="materialGroup">
+            <button type="button" class="pill-btn active" onclick="selectMaterial(this, 'PVC ขาวมัน (กันน้ำ 100%)', 45)">PVC ขาวมัน · 45.-/แผ่น</button>
+            <button type="button" class="pill-btn" onclick="selectMaterial(this, 'PVC ใส (โชว์พื้นผิว)', 50)">PVC ใส · 50.-/แผ่น</button>
+            <button type="button" class="pill-btn" onclick="selectMaterial(this, 'สติกเกอร์กระดาษขาวด้าน', 30)">กระดาษขาวด้าน · 30.-/แผ่น</button>
+            <button type="button" class="pill-btn" onclick="selectMaterial(this, 'โฮโลแกรม / ฟอยล์เงิน', 65)">โฮโลแกรม · 65.-/แผ่น</button>
+          </div>
+        </div>
 
-          <label class="form-label">รูปทรงการตัด (Shape)</label>
-          <div class="pill-group">
-            <label class="pill-option">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">2. ขนาดและจำนวนที่ต้องการ</div>
+            <div class="card-subtitle">กดปุ่มเพื่อปรับขนาดและจำนวนแผ่นพิมพ์ (ขนาด A3)</div>
+          </div>
+          <div class="stepper-block">
+            <div class="stepper-top">
+              <div><span class="form-label" style="margin:0;">ขนาดชิ้นงานโดยประมาณ</span><span style="font-size:12px;color:#71717a;">เลือกไซซ์มาตรฐานยอดนิยม</span></div>
+              <span class="stepper-value" id="sizeDisplay">5 x 5 ซม.</span>
+            </div>
+            <div class="pill-group" style="margin-bottom:0;">
+              <button type="button" class="pill-btn" onclick="setSize(this, 3)">3 x 3 ซม.</button>
+              <button type="button" class="pill-btn active" onclick="setSize(this, 5)">5 x 5 ซม.</button>
+              <button type="button" class="pill-btn" onclick="setSize(this, 7)">7 x 7 ซม.</button>
+              <button type="button" class="pill-btn" onclick="setSize(this, 10)">10 x 10 ซม.</button>
+            </div>
+          </div>
+          <div class="stepper-block" style="border:0;margin:0;padding:0;">
+            <div class="stepper-top">
+              <div><span class="form-label" style="margin:0;">จำนวนแผ่นพิมพ์ (A3)</span><span style="font-size:12px;color:#71717a;">สั่ง 20 แผ่นลด 10% · สั่ง 50 แผ่นลด 20%</span></div>
+              <span class="stepper-value" id="qtyDisplay">5 แผ่น</span>
+            </div>
+            <div class="stepper-controls">
+              <button type="button" class="step-btn" onclick="changeQty(-5)">-5</button>
+              <button type="button" class="step-btn" onclick="changeQty(-1)">-1</button>
+              <button type="button" class="step-btn" onclick="changeQty(1)">+1</button>
+              <button type="button" class="step-btn" onclick="changeQty(5)">+5</button>
+              <button type="button" class="step-btn" onclick="changeQty(10)">+10</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">3. อัปโหลดรูปตัวอย่าง & หมายเหตุ</div>
+            <div class="card-subtitle">อัปโหลดไฟล์เพื่อดูตัวอย่างบนหน้าจอทันที</div>
+          </div>
+          <div class="upload-box" onclick="triggerFile()">
+            <div style="font-size:24px;margin-bottom:6px;">↑</div>
+            <div style="font-weight:600;font-size:14px;" id="fileNameDisplay">คลิกเพื่อเลือกรูปภาพตัวอย่างงาน</div>
+            <div style="font-size:12px;color:#71717a;margin-top:4px;">รองรับไฟล์ PNG, JPG, WEBP</div>
+          </div>
+          <label class="form-label">หมายเหตุเพิ่มเติม (Notes)</label>
+          <textarea id="orderNotes" class="textarea-field" rows="3" placeholder="เช่น ต้องการเคลือบด้าน, ตัดแยกชิ้น, หรือระบุเบอร์โทรติดต่อกลับ..."></textarea>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="card">
+          <div class="card-header"><div class="card-title">ตัวอย่างชิ้นงาน & สรุปยอด</div></div>
+          <div class="preview-box">
+            <div class="sticker-mockup diecut" id="mockupBox">
+              <div id="placeholderText"><div style="font-weight:700;font-size:16px;">YOUR<br>LOGO</div><div style="font-size:10px;color:#71717a;margin-top:4px;">PREVIEW</div></div>
+              <img id="previewImg" src="" alt="Preview" style="display:none;">
+            </div>
+          </div>
+          <div class="price-row"><span>รูปทรง</span><strong id="summaryShape">ไดคัทตามทรง (Die-cut)</strong></div>
+          <div class="price-row"><span>วัสดุที่เลือก</span><strong id="summaryMat">PVC ขาวมัน (กันน้ำ 100%)</strong></div>
+          <div class="price-row"><span>ขนาด / จำนวน</span><strong id="summarySpec">5x5 ซม. · 5 แผ่น</strong></div>
+          <div class="price-row"><span>ส่วนลดสั่งเยอะ</span><strong id="discountText" style="color:#16a34a;">- ฿0</strong></div>
+          <div class="price-total"><span>ยอดรวมโดยประมาณ</span><span class="total-amount" id="totalPrice">฿225</span></div>
+          <button type="button" class="btn-primary" onclick="sendToLine()">สั่งผลิต & ส่งยอดเข้า LINE →</button>
+          <button type="button" class="btn-secondary" onclick="copyOrderSummary()">คัดลอกรายละเอียดใบเสนอราคา</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast">คัดลอกรายละเอียดเรียบร้อยแล้ว!</div>
+  <script src="script.js"></script>
+</body>
+</html>
