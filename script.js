@@ -10,6 +10,7 @@ function selectShape(btn, shapeClass, shapeName) {
   currentShape = shapeName;
   document.getElementById('mockupBox').className = 'sticker-mockup ' + shapeClass;
   document.getElementById('summaryShape').textContent = shapeName;
+  updateLineLink();
 }
 
 function selectMaterial(btn, matName, rate) {
@@ -68,7 +69,7 @@ function calculatePrice() {
   document.getElementById('qtyDisplay').textContent = currentQty + ' แผ่น';
   document.getElementById('summaryMat').textContent = currentMaterial;
   document.getElementById('summarySpec').textContent = currentSize + 'x' + currentSize + ' ซม. · ' + currentQty + ' แผ่น';
-  
+
   const piecesEl = document.getElementById('totalPieces');
   if (piecesEl) {
     piecesEl.textContent = totalPcs.toLocaleString() + ' ดวง (' + pcsPerSheet + ' ดวง/แผ่น)';
@@ -111,5 +112,7 @@ function copyOrderSummary() {
   setTimeout(() => toast.classList.remove('show'), 2500);
 }
 
-document.getElementById('orderNotes').addEventListener('input', updateLineLink);
+const notesEl = document.getElementById('orderNotes');
+if (notesEl) notesEl.addEventListener('input', updateLineLink);
+
 calculatePrice();
