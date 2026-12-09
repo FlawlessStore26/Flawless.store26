@@ -29,7 +29,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Top Bar */
     .navbar {
       background: rgba(255, 255, 255, 0.85);
       backdrop-filter: blur(12px);
@@ -73,7 +72,6 @@
       color: var(--text-primary);
     }
 
-    /* Main Container */
     .container {
       max-width: 1120px;
       margin: 32px auto 80px;
@@ -96,7 +94,6 @@
       font-size: 14px;
     }
 
-    /* 2-Column App Grid */
     .app-grid {
       display: grid;
       grid-template-columns: 1.25fr 0.85fr;
@@ -108,7 +105,6 @@
       .app-grid { grid-template-columns: 1fr; }
     }
 
-    /* Card Style (Shadcn Minimal) */
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
@@ -119,9 +115,6 @@
     }
 
     .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
       margin-bottom: 20px;
     }
 
@@ -137,7 +130,6 @@
       margin-top: 2px;
     }
 
-    /* Pill Selectors (Radio Buttons styled like reference image) */
     .pill-group {
       display: flex;
       flex-wrap: wrap;
@@ -179,7 +171,6 @@
       border-color: #a1a1aa;
     }
 
-    /* Slider Styling (Like Payout Threshold in reference) */
     .slider-block {
       margin-bottom: 24px;
       padding-bottom: 20px;
@@ -228,7 +219,6 @@
       font-weight: 500;
     }
 
-    /* Upload Dropzone */
     .upload-area {
       border: 1.5px dashed #d4d4d8;
       background: var(--bg-input);
@@ -238,6 +228,7 @@
       cursor: pointer;
       transition: 0.2s;
       position: relative;
+      margin-bottom: 20px;
     }
 
     .upload-area:hover {
@@ -257,16 +248,15 @@
       margin-bottom: 8px;
     }
 
-    /* Form Inputs */
     .form-group {
-      margin-bottom: 16px;
+      margin-bottom: 8px;
     }
 
     .form-label {
       display: block;
       font-size: 13px;
       font-weight: 500;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .input-field {
@@ -287,7 +277,6 @@
       border-color: var(--black);
     }
 
-    /* Sticky Summary Card (Right Column) */
     .summary-card {
       position: sticky;
       top: 88px;
@@ -308,25 +297,27 @@
     }
 
     .sticker-mockup {
-      max-width: 150px;
-      max-height: 150px;
+      width: 140px;
+      height: 140px;
       background: #fff;
-      padding: 8px;
-      border-radius: 16px;
+      padding: 10px;
+      border-radius: 28px;
       box-shadow: 0 10px 25px rgba(0,0,0,0.08);
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      text-align: center;
       transition: all 0.25s ease;
     }
 
     .sticker-mockup.circle { border-radius: 50%; }
-    .sticker-mockup.square { border-radius: 6px; }
-    .sticker-mockup.diecut { border-radius: 28px; }
+    .sticker-mockup.square { border-radius: 8px; }
+    .sticker-mockup.diecut { border-radius: 32px; }
 
     .sticker-mockup img {
       max-width: 100%;
-      max-height: 130px;
+      max-height: 115px;
       object-fit: contain;
       border-radius: inherit;
     }
@@ -337,6 +328,11 @@
       font-size: 13px;
       color: var(--text-secondary);
       margin-bottom: 10px;
+    }
+
+    .price-row strong {
+      color: var(--text-primary);
+      font-weight: 500;
     }
 
     .price-total {
@@ -360,7 +356,6 @@
       letter-spacing: -0.03em;
     }
 
-    /* Buttons (Like reference image) */
     .btn-primary {
       width: 100%;
       padding: 14px 24px;
@@ -435,8 +430,13 @@
     </div>
 
     <div class="app-grid">
-      <!-- ฝั่งซ้าย: ตัวเลือกตั้งค่าทั้งหมด -->
       <div>
-        <!-- การ์ดที่ 1: รูปทรงและวัสดุ -->
         <div class="card">
           <div class="card-header">
+            <div class="card-title">1. รูปทรงและเนื้อสติกเกอร์</div>
+            <div class="card-subtitle">เลือกสไตล์การตัดและวัสดุที่เหมาะกับงานของคุณ</div>
+          </div>
+
+          <label class="form-label">รูปทรงการตัด (Shape)</label>
+          <div class="pill-group">
+            <label class="pill-option">
