@@ -77,8 +77,14 @@
               <button type="button" class="step-btn" onclick="changeQty(-1)">-1</button>
               <button type="button" class="step-btn" onclick="changeQty(1)">+1</button>
               <button type="button" class="step-btn" onclick="changeQty(5)">+5</button>
-              <button type="button" class="step-btn" onclick="changeQty(10)">+10</button>
+                           <button type="button" class="step-btn" onclick="changeQty(10)">+10</button>
+              <button type="button" class="step-btn" onclick="openCustomQty()">กำหนดเอง</button>
             </div>
+            <div id="customQtyBox" style="display:none; margin-top:14px; gap:10px; align-items:center;">
+              <input type="number" id="customQtyInput" value="1" min="0" max="9999" oninput="updateCustomQty()" style="width:110px; padding:10px 14px; border-radius:12px; border:1px solid #e4e4e7; background:#f4f4f5; font-family:inherit; font-size:14px; text-align:center;">
+              <span style="font-size:13px; color:#71717a;">แผ่น (พิมพ์จำนวนที่ต้องการได้เลย)</span>
+            </div>
+
           </div>
         </div>
 
