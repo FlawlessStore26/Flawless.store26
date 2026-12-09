@@ -130,6 +130,52 @@
       </div>
     </div>
   </main>
+  <section id="upscaleSection" class="container" style="display:none;">
+    <div class="page-header">
+      <h1>Upscale ภาพให้คมชัดขึ้น (2x / 4x)</h1>
+      <p>ขยายขนาดและความคมชัดไฟล์โลโก้หรือรูปภาพก่อนสั่งพิมพ์สติกเกอร์ ฟรีทันทีบนหน้าเว็บ</p>
+    </div>
+
+    <div class="app-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">1. อัปโหลดรูปภาพที่ต้องการขยายความชัด</div>
+          <div class="card-subtitle">รองรับไฟล์ PNG, JPG, WEBP</div>
+        </div>
+
+        <div class="upload-box" onclick="triggerUpscaleFile()">
+          <div style="font-size:28px; margin-bottom:8px;">↑</div>
+          <div style="font-weight:600; font-size:15px;" id="upFileName">คลิกเพื่อเลือกรูปภาพที่ต้องการ Upscale</div>
+          <div style="font-size:12px; color:#71717a; margin-top:4px;">ระบบจะประมวลผลความละเอียดสูงสำหรับงานพิมพ์</div>
+        </div>
+
+        <span class="form-label">เลือกระดับการขยาย (Scale)</span>
+        <div class="pill-group" id="scaleGroup">
+          <button type="button" class="pill-btn active" onclick="setUpscaleFactor(this, 2)">ขยาย 2x (คมชัดมาตรฐาน)</button>
+          <button type="button" class="pill-btn" onclick="setUpscaleFactor(this, 4)">ขยาย 4x (ความละเอียดสูง)</button>
+        </div>
+
+        <button type="button" class="btn-primary" onclick="processUpscale()">เริ่มขยายภาพให้คมชัด ✨</button>
+      </div>
+
+      <div class="card summary-card">
+        <div class="card-header">
+          <div class="card-title">ผลลัพธ์ภาพหลัง Upscale</div>
+        </div>
+
+        <div class="preview-box" style="height:260px;">
+          <div id="upPlaceholder" style="color:#71717a; font-size:13px;">อัปโหลดรูปภาพทางด้านซ้ายเพื่อดูผลลัพธ์</div>
+          <img id="upPreviewImg" src="" alt="Upscaled" style="display:none; max-width:100%; max-height:220px; border-radius:12px; box-shadow:0 8px 20px rgba(0,0,0,0.08);">
+        </div>
+
+        <div class="price-row"><span>ขนาดพิกเซลเดิม</span><strong id="origDim">-</strong></div>
+        <div class="price-row" style="margin-bottom:20px;"><span>ขนาดพิกเซลใหม่</span><strong id="newDim" style="color:#16a34a;">-</strong></div>
+
+        <button type="button" class="btn-primary" id="downloadUpBtn" onclick="downloadUpscaled()" style="display:none;">ดาวน์โหลดภาพคมชัด (PNG) ↓</button>
+        <button type="button" class="btn-secondary" id="useForStickerBtn" onclick="useUpscaledForSticker()" style="display:none;">นำภาพนี้ไปสั่งทำสติกเกอร์ต่อ →</button>
+      </div>
+    </div>
+  </section>
 
   <div class="toast" id="toast">คัดลอกรายละเอียดเรียบร้อยแล้ว!</div>
   <script src="script.js"></script>
