@@ -1,7 +1,9 @@
 let currentShape = 'ไดคัทตามทรง (Die-cut)';
 let currentMaterial = 'PVC ขาวมัน (กันน้ำ 100%)';
 let currentRate = 45;
-let currentSize = 5;
+let currentWidth = 5;
+let currentHeight = 5;
+let isCustomSize = false;
 let currentQty = 0;
 
 function selectShape(btn, shapeClass, shapeName) {
@@ -24,7 +26,28 @@ function selectMaterial(btn, matName, rate) {
 function setSize(btn, size) {
   btn.parentElement.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  currentSize = size;
+  isCustomSize = false;
+  currentWidth = size;
+  currentHeight = size;
+  const box = document.getElementById('customSizeBox');
+  if (box) box.style.display = 'none';
+  calculatePrice();
+}
+
+function openCustomSize(btn) {
+  btn.parentElement.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  isCustomSize = true;
+  const box = document.getElementById('customSizeBox');
+  if (box) box.style.display = 'flex';
+  updateCustomSize();
+}
+
+function updateCustomSize() {
+  const w = parseFloat(document.getElementById('customW').value) || 1;
+  const h = parseFloat(document.getElementById('customH').value) || 1;
+  currentWidth = Math.min(18, Math.max(1, w));
+  currentHeight = Math.min(26.5, Math.max(1, h));
   calculatePrice();
 }
 
@@ -53,22 +76,33 @@ function triggerFile() {
   fileSelector.click();
 }
 
-function getPiecesPerSheet(size) {
-  if (size === 3) return 40;
-  if (size === 5) return 15;
-  if (size === 7) return 6;
-  if (size === 10) return 2;
-  return Math.floor(18.0 / (size + 0.3)) * Math.floor(26.5 / (size + 0.3));
+function getPiecesPerSheet(w, h) {
+  if (!isCustomSize && w === h) {
+    if (w === 3) return 40;
+    if (w === 5) return 15;
+    if (w === 7) return 6;
+    if (w === 10) return 2;
+  }
+  const cols1 = Math.floor(18.0 / (w + 0.3));
+  const rows1 = Math.floor(26.5 / (h + 0.3));
+  const layout1 = cols1 * rows1;
+
+  const cols2 = Math.floor(18.0 / (h + 0.3));
+  const rows2 = Math.floor(26.5 / (w + 0.3));
+  const layout2 = cols2 * rows2;
+
+  return Math.max(1, Math.max(layout1, layout2));
 }
 
 function calculatePrice() {
-  const pcsPerSheet = getPiecesPerSheet(currentSize);
+  const pcsPerSheet = getPiecesPerSheet(currentWidth, currentHeight);
   const totalPcs = pcsPerSheet * currentQty;
+  const sizeText = currentWidth + ' x ' + currentHeight + ' ซม.';
 
-  document.getElementById('sizeDisplay').textContent = currentSize + ' x ' + currentSize + ' ซม.';
+  document.getElementById('sizeDisplay').textContent = sizeText;
   document.getElementById('qtyDisplay').textContent = currentQty + ' แผ่น';
   document.getElementById('summaryMat').textContent = currentMaterial;
-  document.getElementById('summarySpec').textContent = currentSize + 'x' + currentSize + ' ซม. · ' + currentQty + ' แผ่น';
+  document.getElementById('summarySpec').textContent = currentWidth + 'x' + currentHeight + ' ซม. · ' + currentQty + ' แผ่น';
 
   const piecesEl = document.getElementById('totalPieces');
   if (piecesEl) {
@@ -85,12 +119,12 @@ function calculatePrice() {
 function getOrderText() {
   const total = document.getElementById('totalPrice').textContent;
   const notes = document.getElementById('orderNotes').value || '-';
-  const totalPcs = (getPiecesPerSheet(currentSize) * currentQty).toLocaleString();
+  const totalPcs = (getPiecesPerSheet(currentWidth, currentHeight) * currentQty).toLocaleString();
 
   return `สวัสดีครับ สนใจสั่งผลิตสติกเกอร์ Flawless.Store\n` +
          `• รูปทรง: ${currentShape}\n` +
          `• เนื้อวัสดุ: ${currentMaterial}\n` +
-         `• ขนาด: ${currentSize} x ${currentSize} ซม.\n` +
+         `• ขนาด: ${currentWidth} x ${currentHeight} ซม.\n` +
          `• จำนวน: ${currentQty} แผ่น A4 (ประมาณ ${totalPcs} ดวง)\n` +
          `• หมายเหตุ: ${notes}\n` +
          `• ยอดประเมิน: ${total}\n` +
