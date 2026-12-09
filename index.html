@@ -55,7 +55,16 @@
               <button type="button" class="pill-btn" onclick="setSize(this, 3)">3 x 3 ซม.</button>
               <button type="button" class="pill-btn active" onclick="setSize(this, 5)">5 x 5 ซม.</button>
               <button type="button" class="pill-btn" onclick="setSize(this, 7)">7 x 7 ซม.</button>
-              <button type="button" class="pill-btn" onclick="setSize(this, 10)">10 x 10 ซม.</button>
+                            <button type="button" class="pill-btn" onclick="setSize(this, 10)">10 x 10 ซม.</button>
+              <button type="button" class="pill-btn" onclick="openCustomSize(this)">กำหนดเอง</button>
+            </div>
+            <div id="customSizeBox" style="display:none; margin-top:14px; gap:10px; align-items:center;">
+              <input type="number" id="customW" value="4" min="1" max="18" step="0.5" oninput="updateCustomSize()" style="width:90px; padding:10px 14px; border-radius:12px; border:1px solid #e4e4e7; background:#f4f4f5; font-family:inherit; font-size:14px; text-align:center;">
+              <span style="color:#71717a; font-weight:600;">x</span>
+              <input type="number" id="customH" value="6" min="1" max="26" step="0.5" oninput="updateCustomSize()" style="width:90px; padding:10px 14px; border-radius:12px; border:1px solid #e4e4e7; background:#f4f4f5; font-family:inherit; font-size:14px; text-align:center;">
+              <span style="font-size:13px; color:#71717a;">ซม. (กว้าง x ยาว)</span>
+            </div>
+
             </div>
           </div>
           <div class="stepper-block" style="border:0;margin:0;padding:0;">
