@@ -53,8 +53,29 @@ function updateCustomSize() {
 
 function changeQty(delta) {
   currentQty = Math.max(0, currentQty + delta);
+  const inputEl = document.getElementById('customQtyInput');
+  if (inputEl) inputEl.value = currentQty;
   calculatePrice();
 }
+
+function openCustomQty() {
+  const box = document.getElementById('customQtyBox');
+  if (box) {
+    box.style.display = box.style.display === 'none' ? 'flex' : 'none';
+    const inputEl = document.getElementById('customQtyInput');
+    if (inputEl && box.style.display === 'flex') {
+      inputEl.value = currentQty > 0 ? currentQty : '';
+      inputEl.focus();
+    }
+  }
+}
+
+function updateCustomQty() {
+  const val = parseInt(document.getElementById('customQtyInput').value);
+  currentQty = isNaN(val) ? 0 : Math.max(0, val);
+  calculatePrice();
+}
+
 
 function triggerFile() {
   const fileSelector = document.createElement('input');
