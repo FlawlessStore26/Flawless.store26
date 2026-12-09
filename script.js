@@ -228,48 +228,64 @@ function triggerUpscaleFile() {
 }
 
 function processUpscale() {
-  if (!upSourceImg) return alert('กรุณาเลือกรูปภาพก่อนครับ');
-  const canvas = document.createElement('canvas');
-  const w = upSourceImg.width * upScale;
-  const h = upSourceImg.height * upScale;
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d');
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(upSourceImg, 0, 0, w, h);
-
-  // Unsharp Mask สำหรับรีดขอบตัวอักษรและโลโก้ให้คมขึ้น
-  const imgData = ctx.getImageData(0, 0, w, h);
-  const data = imgData.data;
-  const copy = new Uint8ClampedArray(data);
-  const strength = 0.65;
-
-  for (let y = 1; y < h - 1; y++) {
-    for (let x = 1; x < w - 1; x++) {
-      const i = (y * w + x) * 4;
-      for (let c = 0; c < 3; c++) {
-        const center = copy[i + c];
-        const neighbors = (
-          copy[((y - 1) * w + x) * 4 + c] +
-          copy[((y + 1) * w + x) * 4 + c] +
-          copy[(y * w + (x - 1)) * 4 + c] +
-          copy[(y * w + (x + 1)) * 4 + c]
-        ) / 4;
-        const diff = center - neighbors;
-        data[i + c] = Math.min(255, Math.max(0, center + diff * strength));
-      }
-    }
+  if (!upSourceImg) {
+    alert('กรุณาเลือกรูปภาพก่อนครับ');
+    return;
   }
-  ctx.putImageData(imgData, 0, 0);
 
-  upResultDataUrl = canvas.toDataURL('image/png');
-  document.getElementById('upPreviewImg').src = upResultDataUrl;
-  document.getElementById('newDim').textContent = w + ' x ' + h + ' px (' + upScale + 'x)';
-  document.getElementById('downloadUpBtn').style.display = 'block';
-  document.getElementById('useForStickerBtn').style.display = 'block';
+  const btn = document.querySelector('#upscaleSection .btn-primary');
+  const oldText = btn ? btn.textContent : '';
+  if (btn) btn.textContent = 'กำลังขยายภาพให้คมชัด... ⏳';
+
+  setTimeout(() => {
+    try {
+      const canvas = document.createElement('canvas');
+      const w = upSourceImg.width * upScale;
+      const h = upSourceImg.height * upScale;
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(upSourceImg, 0, 0, w, h);
+
+      // Unsharp Mask รีดขอบภาพให้คมขึ้น
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+      const copy = new Uint8ClampedArray(data);
+      const strength = 0.65;
+
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const i = (y * w + x) * 4;
+          for (let c = 0; c < 3; c++) {
+            const center = copy[i + c];
+            const neighbors = (
+              copy[((y - 1) * w + x) * 4 + c] +
+              copy[((y + 1) * w + x) * 4 + c] +
+              copy[(y * w + (x - 1)) * 4 + c] +
+              copy[(y * w + (x + 1)) * 4 + c]
+            ) / 4;
+            const diff = center - neighbors;
+            data[i + c] = Math.min(255, Math.max(0, center + diff * strength));
+          }
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+
+      upResultDataUrl = canvas.toDataURL('image/png');
+      document.getElementById('upPreviewImg').src = upResultDataUrl;
+      document.getElementById('upPreviewImg').style.display = 'block';
+      document.getElementById('upPlaceholder').style.display = 'none';
+      document.getElementById('newDim').textContent = w + ' x ' + h + ' px (' + upScale + 'x)';
+      document.getElementById('downloadUpBtn').style.display = 'block';
+      document.getElementById('useForStickerBtn').style.display = 'block';
+    } catch (err) {
+      alert('ไฟล์ภาพมีขนาดใหญ่เกินไป ลองเลือกขยาย 2x แทนครับ');
+    }
+    if (btn) btn.textContent = oldText;
+  }, 50);
 }
-
 
 function downloadUpscaled() {
   if (!upResultDataUrl) return;
@@ -288,4 +304,3 @@ function useUpscaledForSticker() {
   document.getElementById('fileNameDisplay').textContent = 'ใช้ภาพที่ Upscale ' + upScale + 'x แล้ว';
   switchTab('order');
 }
-
