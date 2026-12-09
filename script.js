@@ -52,11 +52,28 @@ function triggerFile() {
   fileSelector.click();
 }
 
+function getPiecesPerSheet(size) {
+  if (size === 3) return 40;
+  if (size === 5) return 15;
+  if (size === 7) return 6;
+  if (size === 10) return 2;
+  return Math.floor(18.0 / (size + 0.3)) * Math.floor(26.5 / (size + 0.3));
+}
+
 function calculatePrice() {
+  const pcsPerSheet = getPiecesPerSheet(currentSize);
+  const totalPcs = pcsPerSheet * currentQty;
+
   document.getElementById('sizeDisplay').textContent = currentSize + ' x ' + currentSize + ' ซม.';
   document.getElementById('qtyDisplay').textContent = currentQty + ' แผ่น';
   document.getElementById('summaryMat').textContent = currentMaterial;
   document.getElementById('summarySpec').textContent = currentSize + 'x' + currentSize + ' ซม. · ' + currentQty + ' แผ่น';
+  
+  const piecesEl = document.getElementById('totalPieces');
+  if (piecesEl) {
+    piecesEl.textContent = totalPcs.toLocaleString() + ' ดวง (' + pcsPerSheet + ' ดวง/แผ่น)';
+  }
+
   let subtotal = currentRate * currentQty;
   let discount = currentQty >= 50 ? Math.round(subtotal * 0.20) : (currentQty >= 20 ? Math.round(subtotal * 0.10) : 0);
   document.getElementById('discountText').textContent = discount > 0 ? '- ฿' + discount.toLocaleString() : '- ฿0';
@@ -67,7 +84,16 @@ function calculatePrice() {
 function getOrderText() {
   const total = document.getElementById('totalPrice').textContent;
   const notes = document.getElementById('orderNotes').value || '-';
-  return `สวัสดีครับ สนใจสั่งผลิตสติกเกอร์ Flawless.Store\n• รูปทรง: ${currentShape}\n• เนื้อวัสดุ: ${currentMaterial}\n• ขนาด: ${currentSize} x ${currentSize} ซม.\n• จำนวน: ${currentQty} แผ่น A3\n• หมายเหตุ: ${notes}\n• ยอดประเมิน: ${total}\n(เดี๋ยวส่งไฟล์รูปงานให้ในแชทนี้ครับ)`;
+  const totalPcs = (getPiecesPerSheet(currentSize) * currentQty).toLocaleString();
+
+  return `สวัสดีครับ สนใจสั่งผลิตสติกเกอร์ Flawless.Store\n` +
+         `• รูปทรง: ${currentShape}\n` +
+         `• เนื้อวัสดุ: ${currentMaterial}\n` +
+         `• ขนาด: ${currentSize} x ${currentSize} ซม.\n` +
+         `• จำนวน: ${currentQty} แผ่น A4 (ประมาณ ${totalPcs} ดวง)\n` +
+         `• หมายเหตุ: ${notes}\n` +
+         `• ยอดประเมิน: ${total}\n` +
+         `(เดี๋ยวส่งไฟล์รูปงานให้ในแชทนี้ครับ)`;
 }
 
 function updateLineLink() {
@@ -86,9 +112,4 @@ function copyOrderSummary() {
 }
 
 document.getElementById('orderNotes').addEventListener('input', updateLineLink);
-calculatePrice();
-
-
-
-
 calculatePrice();
