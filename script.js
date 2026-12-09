@@ -2,7 +2,7 @@ let currentShape = 'ไดคัทตามทรง (Die-cut)';
 let currentMaterial = 'PVC ขาวมัน (กันน้ำ 100%)';
 let currentRate = 45;
 let currentSize = 5;
-let currentQty = 5;
+let currentQty = 0;
 
 function selectShape(btn, shapeClass, shapeName) {
   document.querySelectorAll('#shapeGroup .pill-btn').forEach(b => b.classList.remove('active'));
@@ -29,7 +29,7 @@ function setSize(btn, size) {
 }
 
 function changeQty(delta) {
-  currentQty = Math.max(1, currentQty + delta);
+  currentQty = Math.max(0, currentQty + delta);
   calculatePrice();
 }
 
