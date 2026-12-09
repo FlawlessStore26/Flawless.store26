@@ -84,8 +84,13 @@ function copyOrderSummary() {
 
 function sendToLine() {
   copyOrderSummary();
+  const lineId = '@flawless'; // <--- เปลี่ยนเป็นไอดี LINE OA ร้านคุณ (ต้องมี @ นำหน้า)
   const text = encodeURIComponent(getOrderText());
-  window.open(`https://line.me{text}`, '_blank');
+  const lineUrl = 'https://line.me/R/ti/p/@686bbdxs' + lineId + '/?' + text;
+  window.open(lineUrl, '_blank');
 }
+
+calculatePrice();
+
 
 calculatePrice();
