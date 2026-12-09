@@ -8,10 +8,14 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="navbar">
+    <header class="navbar">
     <div class="brand"><div class="brand-icon">F</div><span>Flawless.Store</span></div>
-    <div class="nav-badge">ระบบประเมินราคา & สั่งผลิตอัตโนมัติ</div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button type="button" class="pill-btn active" id="navOrderBtn" onclick="switchTab('order')" style="padding:8px 16px; font-size:12px;">สั่งทำสติกเกอร์</button>
+      <button type="button" class="pill-btn" id="navUpscaleBtn" onclick="switchTab('upscale')" style="padding:8px 16px; font-size:12px;">AI Upscale ภาพชัด ✨</button>
+    </div>
   </header>
+
 
   <main class="container">
     <div class="page-header">
