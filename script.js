@@ -86,7 +86,7 @@ function sendToLine() {
   copyOrderSummary();
   const lineId = '@686bbdxs';
   const text = encodeURIComponent(getOrderText());
-  const lineUrl = 'https://line.me' + lineId + '/?' + text;
+  const lineUrl = 'https://' + 'line.me/R/oaMessage/' + lineId + '/?' + text;
   window.open(lineUrl, '_blank');
 }
 
