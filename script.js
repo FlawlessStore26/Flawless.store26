@@ -57,22 +57,25 @@ function calculatePrice() {
   document.getElementById('qtyDisplay').textContent = currentQty + ' แผ่น';
   document.getElementById('summaryMat').textContent = currentMaterial;
   document.getElementById('summarySpec').textContent = currentSize + 'x' + currentSize + ' ซม. · ' + currentQty + ' แผ่น';
-
   let subtotal = currentRate * currentQty;
-  let discount = 0;
-
-  if (currentQty >= 50) discount = Math.round(subtotal * 0.20);
-  else if (currentQty >= 20) discount = Math.round(subtotal * 0.10);
-
-  const total = subtotal - discount;
+  let discount = currentQty >= 50 ? Math.round(subtotal * 0.20) : (currentQty >= 20 ? Math.round(subtotal * 0.10) : 0);
   document.getElementById('discountText').textContent = discount > 0 ? '- ฿' + discount.toLocaleString() : '- ฿0';
-  document.getElementById('totalPrice').textContent = '฿' + total.toLocaleString();
+  document.getElementById('totalPrice').textContent = '฿' + (subtotal - discount).toLocaleString();
+  updateLineLink();
 }
 
 function getOrderText() {
   const total = document.getElementById('totalPrice').textContent;
   const notes = document.getElementById('orderNotes').value || '-';
   return `สวัสดีครับ สนใจสั่งผลิตสติกเกอร์ Flawless.Store\n• รูปทรง: ${currentShape}\n• เนื้อวัสดุ: ${currentMaterial}\n• ขนาด: ${currentSize} x ${currentSize} ซม.\n• จำนวน: ${currentQty} แผ่น A3\n• หมายเหตุ: ${notes}\n• ยอดประเมิน: ${total}\n(เดี๋ยวส่งไฟล์รูปงานให้ในแชทนี้ครับ)`;
+}
+
+function updateLineLink() {
+  const btn = document.getElementById('lineOrderBtn');
+  if (!btn) return;
+  const lineId = '@686bbdxs';
+  const text = encodeURIComponent(getOrderText());
+  btn.href = 'https://' + 'line.me/R/oaMessage/' + lineId + '/?' + text;
 }
 
 function copyOrderSummary() {
@@ -82,13 +85,8 @@ function copyOrderSummary() {
   setTimeout(() => toast.classList.remove('show'), 2500);
 }
 
-function sendToLine() {
-  copyOrderSummary();
-  const lineId = '@686bbdxs';
-  const text = encodeURIComponent(getOrderText());
-  const lineUrl = 'https://' + 'line.me/R/oaMessage/' + lineId + '/?' + text;
-  window.open(lineUrl, '_blank');
-}
+document.getElementById('orderNotes').addEventListener('input', updateLineLink);
+calculatePrice();
 
 
 
