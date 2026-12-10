@@ -144,7 +144,11 @@ function triggerFile() {
       img.style.display = 'block';
       document.getElementById('placeholderText').style.display = 'none';
         
-      document.getElementById('mockupBox').classList.add('has-image'); // <-- เพิ่มบรรทัดนี้
+            document.getElementById('mockupBox').classList.add('has-image');
+      if (currentShape.includes('Die-cut')) {
+        document.getElementById('mockupBox').classList.add('is-diecut');
+      }
+
 
     };
     reader.readAsDataURL(file);
