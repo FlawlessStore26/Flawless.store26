@@ -209,8 +209,20 @@ function updateLineLink() {
   if (!btn) return;
   const lineId = '@686bbdxs';
   const text = encodeURIComponent(getOrderText());
-  btn.href = 'https://' + 'line.me/R/oaMessage/' + lineId + '/?' + text;
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+  if (isMobile) {
+    btn.href = 'https://' + 'line.me/R/oaMessage/' + lineId + '/?' + text;
+    btn.onclick = null;
+  } else {
+    btn.href = 'https://' + 'line.me/R/ti/p/' + lineId;
+    btn.onclick = function() {
+      navigator.clipboard.writeText(getOrderText());
+      alert('คัดลอกรายละเอียดออเดอร์เรียบร้อยแล้ว! สามารถกดวาง (Ctrl+V) ในแชท LINE บนคอมพิวเตอร์ได้เลยครับ');
+    };
+  }
 }
+
 
 function copyOrderSummary() {
   navigator.clipboard.writeText(getOrderText());
