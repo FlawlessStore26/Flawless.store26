@@ -6,6 +6,37 @@ let currentHeight = 5;
 let isCustomSize = false;
 let currentQty = 3;
 
+// === ตั้งค่าโค้ดส่วนลด (เพิ่มชื่อโค้ดอินฟลูฯ ตรงนี้ได้เลย) ===
+const VALID_CODES = {
+  "FLAWLESS10": 0.10, // ลด 10%
+  "INFLU10": 0.10,    // ลด 10%
+  "VIP10": 0.10       // ลด 10%
+};
+let currentDiscountRate = 0;
+let appliedCodeName = "";
+
+function applyPromoCode() {
+  const inputEl = document.getElementById("promoCodeInput");
+  const msg = document.getElementById("promoMessage");
+  if (!inputEl || !msg) return;
+
+  const input = inputEl.value.trim().toUpperCase();
+
+  if (VALID_CODES[input]) {
+    currentDiscountRate = VALID_CODES[input];
+    appliedCodeName = input;
+    msg.style.color = "#16a34a";
+    msg.textContent = `✓ ใช้โค้ด ${input} สำเร็จ! ลดค่าสติกเกอร์ ${currentDiscountRate * 100}%`;
+  } else {
+    currentDiscountRate = 0;
+    appliedCodeName = "";
+    msg.style.color = "#dc2626";
+    msg.textContent = "✕ ไม่พบโค้ดส่วนลดนี้ หรือโค้ดหมดอายุ";
+  }
+
+  calculatePrice();
+}
+
 function selectShape(btn, shapeClass, shapeName) {
   document.querySelectorAll('#shapeGroup .pill-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
@@ -93,7 +124,6 @@ function updateCustomQty() {
   calculatePrice();
 }
 
-
 function triggerFile() {
   const fileSelector = document.createElement('input');
   fileSelector.type = 'file';
@@ -131,6 +161,7 @@ function getPiecesPerSheet(w, h) {
 
   return Math.max(1, Math.max(layout1, layout2));
 }
+
 function calculatePrice() {
   const pcsPerSheet = getPiecesPerSheet(currentWidth, currentHeight);
   const totalPcs = pcsPerSheet * currentQty;
@@ -147,24 +178,27 @@ function calculatePrice() {
   }
 
   let subtotal = currentRate * currentQty;
+  let discountAmount = Math.floor(subtotal * currentDiscountRate);
   let shipping = currentQty >= 10 ? 0 : 50;
+  let finalTotal = (subtotal - discountAmount) + shipping;
+
   document.getElementById('discountText').textContent = shipping === 0 ? 'ส่งฟรี! (฿0)' : '+ ฿' + shipping;
-  document.getElementById('totalPrice').textContent = '฿' + (subtotal + shipping).toLocaleString();
+  document.getElementById('totalPrice').textContent = '฿' + finalTotal.toLocaleString();
   updateLineLink();
 }
-
-
 
 function getOrderText() {
   const total = document.getElementById('totalPrice').textContent;
   const notes = document.getElementById('orderNotes').value || '-';
   const totalPcs = (getPiecesPerSheet(currentWidth, currentHeight) * currentQty).toLocaleString();
+  const promoLine = appliedCodeName ? `• โค้ดส่วนลด: ${appliedCodeName} (ลด ${currentDiscountRate * 100}%)\n` : '';
 
   return `สวัสดีครับ สนใจสั่งผลิตสติกเกอร์ Flawless.Store\n` +
          `• รูปทรง: ${currentShape}\n` +
          `• เนื้อวัสดุ: ${currentMaterial}\n` +
          `• ขนาด: ${currentWidth} x ${currentHeight} ซม.\n` +
          `• จำนวน: ${currentQty} แผ่น A4 (ประมาณ ${totalPcs} ดวง)\n` +
+         `${promoLine}` +
          `• หมายเหตุ: ${notes}\n` +
          `• ยอดประเมิน: ${total}\n` +
          `(เดี๋ยวส่งไฟล์รูปงานให้ในแชทนี้ครับ)`;
@@ -189,6 +223,7 @@ const notesEl = document.getElementById('orderNotes');
 if (notesEl) notesEl.addEventListener('input', updateLineLink);
 
 calculatePrice();
+
 // === AI UPSCALE MODULE ===
 let upSourceImg = null;
 let upScale = 2;
