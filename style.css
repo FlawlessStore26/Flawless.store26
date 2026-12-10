@@ -85,3 +85,38 @@ body {
 .btn-secondary:hover { background: var(--bg-input); }
 .toast { position: fixed; bottom: 24px; right: 24px; background: var(--black); color: #fff; padding: 12px 20px; border-radius: 999px; font-size: 13px; opacity: 0; pointer-events: none; transition: 0.3s; }
 .toast.show { opacity: 1; }
+/* === DARK MODE THEME === */
+body.dark-mode {
+  background-color: #121214;
+  color: #f4f4f5;
+}
+body.dark-mode .navbar {
+  background-color: #18181b;
+  border-bottom-color: #27272a;
+}
+body.dark-mode .card,
+body.dark-mode .summary-card,
+body.dark-mode .preview-box {
+  background-color: #18181b;
+  border-color: #27272a;
+}
+body.dark-mode .pill-btn,
+body.dark-mode .btn-secondary,
+body.dark-mode input,
+body.dark-mode textarea {
+  background-color: #27272a;
+  color: #f4f4f5;
+  border-color: #3f3f46;
+}
+body.dark-mode .pill-btn.active,
+body.dark-mode .btn-primary {
+  background-color: #ffffff;
+  color: #111111;
+  border-color: #ffffff;
+}
+body.dark-mode .subtitle,
+body.dark-mode .step-desc,
+body.dark-mode .summary-row span:first-child {
+  color: #a1a1aa;
+}
+
