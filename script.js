@@ -138,6 +138,9 @@ function triggerFile() {
       img.src = ev.target.result;
       img.style.display = 'block';
       document.getElementById('placeholderText').style.display = 'none';
+        
+      document.getElementById('mockupBox').classList.add('has-image'); // <-- เพิ่มบรรทัดนี้
+
     };
     reader.readAsDataURL(file);
   };
