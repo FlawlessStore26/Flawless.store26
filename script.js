@@ -470,3 +470,20 @@ function useUpscaledForSticker() {
   document.getElementById('fileNameDisplay').textContent = 'ใช้ภาพที่ Upscale ' + upScale + 'x แล้ว';
   switchTab('order');
 }
+// === DARK / LIGHT THEME TOGGLE ===
+function toggleTheme() {
+  const isDark = document.body.classList.toggle('dark-mode');
+  const btn = document.getElementById('themeToggleBtn');
+  if (btn) {
+    btn.textContent = isDark ? '☀️ โหมดสว่าง' : '🌙 โหมดมืด';
+  }
+  localStorage.setItem('flawless_theme', isDark ? 'dark' : 'light');
+}
+
+// โหลดธีมที่ลูกค้าเคยเลือกไว้ตอนเปิดเว็บ
+if (localStorage.getItem('flawless_theme') === 'dark') {
+  document.body.classList.add('dark-mode');
+  const btn = document.getElementById('themeToggleBtn');
+  if (btn) btn.textContent = '☀️ โหมดสว่าง';
+}
+
