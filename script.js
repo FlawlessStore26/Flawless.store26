@@ -224,11 +224,112 @@ function updateLineLink() {
 }
 
 
-function copyOrderSummary() {
+function copyOrderSummary()  { 
   navigator.clipboard.writeText(getOrderText());
   const toast = document.getElementById('toast');
   toast.classList.add('show');
   setTimeout(() => toast.classList.remove('show'), 2500);
+}
+function downloadQuotationPDF() {
+  const today = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+  const pcsPerSheet = getPiecesPerSheet(currentWidth, currentHeight);
+  const totalPcs = (pcsPerSheet * currentQty).toLocaleString();
+  const subtotal = currentRate * currentQty;
+  const discountAmount = Math.floor(subtotal * currentDiscountRate);
+  const shipping = currentQty >= 10 ? 0 : 50;
+  const finalTotal = (subtotal - discountAmount) + shipping;
+  const notes = document.getElementById('orderNotes').value || '-';
+
+  const printWin = window.open('', '_blank', 'width=800,height=900');
+  printWin.document.write(`
+    <!DOCTYPE html>
+    <html lang="th">
+    <head>
+      <meta charset="UTF-8">
+      <title>ใบเสนอราคา - Flawless.Store</title>
+      <link href="https://googleapis.com" rel="stylesheet">
+      <style>
+        body { font-family: 'Prompt', sans-serif; color: #111; padding: 40px; max-width: 750px; margin: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #111; padding-bottom: 20px; margin-bottom: 25px; }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand img { width: 45px; height: 45px; border-radius: 8px; object-fit: cover; }
+        .brand-name { font-size: 22px; font-weight: 600; }
+        .doc-title { text-align: right; }
+        .doc-title h2 { margin: 0; font-size: 20px; }
+        .doc-title p { margin: 4px 0 0; font-size: 13px; color: #555; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
+        th { background: #f4f4f5; text-align: left; padding: 12px; border-bottom: 1px solid #ddd; }
+        td { padding: 12px; border-bottom: 1px solid #eee; vertical-align: top; }
+        .text-right { text-align: right; }
+        .summary { width: 280px; margin-left: auto; margin-top: 20px; font-size: 14px; }
+        .summary-row { display: flex; justify-content: space-between; padding: 6px 0; }
+        .summary-total { border-top: 2px solid #111; margin-top: 8px; padding-top: 10px; font-size: 18px; font-weight: 600; }
+        .footer { margin-top: 50px; padding-top: 15px; border-top: 1px dashed #ccc; font-size: 12px; color: #666; line-height: 1.6; }
+        @media print { body { padding: 20px; } }
+      </style>
+    </head>
+    <body>
+      <div class="header">
+        <div class="brand">
+          <img src="${window.location.origin}/logo.png.png" alt="Logo" onerror="this.style.display='none'">
+          <div>
+            <div class="brand-name">Flawless.Store</div>
+            <div style="font-size: 12px; color: #555;">บริการผลิตสติกเกอร์คุณภาพสูง · LINE: @686bbdxs</div>
+          </div>
+        </div>
+        <div class="doc-title">
+          <h2>ใบเสนอราคา (Quotation)</h2>
+          <p>วันที่ออกเอกสาร: ${today}</p>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>รายการสินค้า / รายละเอียดสเปก</th>
+            <th class="text-right">ราคา/แผ่น</th>
+            <th class="text-right">จำนวน</th>
+            <th class="text-right">รวมเงิน</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <strong>สติกเกอร์สั่งผลิตตามแบบ (${currentShape})</strong><br>
+              • เนื้อวัสดุ: ${currentMaterial}<br>
+              • ขนาดชิ้นงาน: ${currentWidth} x ${currentHeight} ซม. (ได้ประมาณ ${pcsPerSheet} ดวง/แผ่น)<br>
+              • จำนวนดวงรวมโดยประมาณ: ${totalPcs} ดวง<br>
+              • หมายเหตุ: ${notes}
+            </td>
+            <td class="text-right">฿${currentRate.toLocaleString()}</td>
+            <td class="text-right">${currentQty} แผ่น A4</td>
+            <td class="text-right">฿${subtotal.toLocaleString()}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="summary">
+        <div class="summary-row"><span>รวมค่าผลิต:</span><span>฿${subtotal.toLocaleString()}</span></div>
+        ${discountAmount > 0 ? `<div class="summary-row" style="color: #16a34a;"><span>ส่วนลดโค้ด (${appliedCodeName}):</span><span>- ฿${discountAmount.toLocaleString()}</span></div>` : ''}
+        <div class="summary-row"><span>ค่าจัดส่งพัสดุ:</span><span>${shipping === 0 ? 'ส่งฟรี! (฿0)' : '฿' + shipping}</span></div>
+        <div class="summary-row summary-total"><span>ยอดรวมสุทธิ:</span><span>฿${finalTotal.toLocaleString()}</span></div>
+      </div>
+
+      <div class="footer">
+        <strong>หมายเหตุ:</strong><br>
+        1. เอกสารฉบับนี้เป็นใบเสนอราคาประเมินเบื้องต้นจากระบบออนไลน์ของ Flawless.Store<br>
+        2. หากต้องการยืนยันการสั่งผลิต กรุณาส่งไฟล์งานและใบเสนอราคานี้ที่ LINE Official: <strong>@686bbdxs</strong>
+      </div>
+
+      <script>
+        window.onload = function() {
+          setTimeout(function() { window.print(); }, 500);
+        };
+      </script>
+    </body>
+    </html>
+  `);
+  printWin.document.close();
 }
 
 const notesEl = document.getElementById('orderNotes');
