@@ -4,7 +4,7 @@ let currentRate = 45;
 let currentWidth = 5;
 let currentHeight = 5;
 let isCustomSize = false;
-let currentQty = 0;
+let currentQty = 3;
 
 function selectShape(btn, shapeClass, shapeName) {
   document.querySelectorAll('#shapeGroup .pill-btn').forEach(b => b.classList.remove('active'));
