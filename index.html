@@ -132,6 +132,18 @@
 
           <div class="price-row"><span>ขนาด / จำนวน</span><strong id="summarySpec">5x5 ซม. · 5 แผ่น</strong></div>
                     <div class="price-row"><span>ค่าจัดส่ง</span><strong id="discountText">+ ฿50</strong></div>
+          <div style="margin: 12px 0; padding: 10px; background: #f8f9fa; border-radius: 8px;">
+  <div style="display: flex; gap: 6px;">
+    <input type="text" id="promoCodeInput" placeholder="กรอกโค้ดส่วนลด (เช่น FLAWLESS10)" 
+           style="flex: 1; padding: 8px 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px;">
+    <button type="button" onclick="applyPromoCode()" 
+            style="padding: 8px 14px; background: #111; color: #fff; border: none; border-radius: 6px; font-size: 13px; cursor: pointer;">
+      ใช้โค้ด
+    </button>
+  </div>
+  <div id="promoMessage" style="font-size: 12px; margin-top: 6px;"></div>
+</div>
+
           <div class="price-total"><span>ยอดรวมโดยประมาณ</span><span class="total-amount" id="totalPrice">฿225</span></div>
                    <a id="lineOrderBtn" href="#" target="_blank" class="btn-primary" style="text-decoration:none; display:flex; justify-content:center; align-items:center;" onclick="copyOrderSummary()">สั่งผลิต & ส่งยอดเข้า LINE →</a>
           <button type="button" class="btn-secondary" onclick="copyOrderSummary()">คัดลอกรายละเอียดใบเสนอราคา</button>
