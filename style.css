@@ -173,3 +173,15 @@ body.dark-mode #customQtyInput {
   color: #ffffff !important;
   border-color: #3f3f46 !important;
 }
+/* === พรีวิวไดคัทตามรูปทรงจริง (ตัดกรอบสี่เหลี่ยมออกเมื่ออัปโหลดรูป) === */
+.sticker-mockup.die-cut.has-image {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.sticker-mockup.die-cut.has-image img {
+  filter: drop-shadow(0 0 2px #ffffff) drop-shadow(0 0 2px #ffffff) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+}
+
