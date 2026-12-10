@@ -129,6 +129,13 @@
               <img id="previewImg" src="" alt="Preview" style="display:none;">
             </div>
           </div>
+                    <div style="display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 10px; margin-bottom: 14px;">
+            <button type="button" class="pill-btn" onclick="zoomPreview(-0.2)" style="padding: 4px 12px; font-size: 13px;">🔍 -</button>
+            <span id="zoomLevelText" style="font-size: 12px; min-width: 45px; text-align: center; opacity: 0.8;">100%</span>
+            <button type="button" class="pill-btn" onclick="zoomPreview(0.2)" style="padding: 4px 12px; font-size: 13px;">🔍 +</button>
+            <button type="button" class="pill-btn" onclick="resetZoom()" style="padding: 4px 10px; font-size: 12px;">รีเซ็ต</button>
+          </div>
+
           <div class="price-row"><span>รูปทรง</span><strong id="summaryShape">ไดคัทตามทรง (Die-cut)</strong></div>
           <div class="price-row"><span>วัสดุที่เลือก</span><strong id="summaryMat">PVC ขาวมัน (กันน้ำ 100%)</strong></div>
                     <div class="price-row"><span>จำนวนดวงทั้งหมด (โดยประมาณ)</span><strong id="totalPieces" style="color:#09090b; font-weight:700;">75 ดวง (15 ดวง/แผ่น)</strong></div>
