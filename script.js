@@ -41,10 +41,13 @@ function selectShape(btn, shapeClass, shapeName) {
   document.querySelectorAll('#shapeGroup .pill-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   currentShape = shapeName;
-  document.getElementById('mockupBox').className = 'sticker-mockup ' + shapeClass;
+  const box = document.getElementById('mockupBox');
+  const hasImg = box.classList.contains('has-image');
+  box.className = 'sticker-mockup ' + shapeClass + (hasImg ? ' has-image' : '');
   document.getElementById('summaryShape').textContent = shapeName;
   updateLineLink();
 }
+
 
 function selectMaterial(btn, matName, rate) {
   document.querySelectorAll('#materialGroup .pill-btn').forEach(b => b.classList.remove('active'));
