@@ -51,8 +51,19 @@ function updateCustomSize() {
   calculatePrice();
 }
 
+function showMinWarning(show) {
+  const warnEl = document.getElementById('minQtyWarning');
+  if (warnEl) warnEl.style.display = show ? 'block' : 'none';
+}
+
 function changeQty(delta) {
-  currentQty = Math.max(3, currentQty + delta);
+  if (currentQty + delta < 3) {
+    currentQty = 3;
+    showMinWarning(true);
+  } else {
+    currentQty = currentQty + delta;
+    showMinWarning(false);
+  }
   const inputEl = document.getElementById('customQtyInput');
   if (inputEl) inputEl.value = currentQty;
   calculatePrice();
@@ -72,9 +83,16 @@ function openCustomQty() {
 
 function updateCustomQty() {
   const val = parseInt(document.getElementById('customQtyInput').value);
-  currentQty = isNaN(val) ? 3 : Math.max(3, val);
+  if (isNaN(val) || val < 3) {
+    currentQty = 3;
+    showMinWarning(true);
+  } else {
+    currentQty = val;
+    showMinWarning(false);
+  }
   calculatePrice();
 }
+
 
 function triggerFile() {
   const fileSelector = document.createElement('input');
@@ -134,6 +152,7 @@ function calculatePrice() {
   document.getElementById('totalPrice').textContent = '฿' + (subtotal + shipping).toLocaleString();
   updateLineLink();
 }
+
 
 
 function getOrderText() {
