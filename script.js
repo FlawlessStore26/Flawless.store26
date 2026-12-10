@@ -498,4 +498,27 @@ if (localStorage.getItem('flawless_theme') === 'dark') {
   const btn = document.getElementById('themeToggleBtn');
   if (btn) btn.textContent = '☀️ โหมดสว่าง';
 }
+// === PREVIEW ZOOM MODULE ===
+let currentZoom = 1;
 
+function zoomPreview(delta) {
+  currentZoom = Math.min(2.5, Math.max(0.6, +(currentZoom + delta).toFixed(1)));
+  applyPreviewZoom();
+}
+
+function resetZoom() {
+  currentZoom = 1;
+  applyPreviewZoom();
+}
+
+function applyPreviewZoom() {
+  const box = document.getElementById('mockupBox');
+  const label = document.getElementById('zoomLevelText');
+  if (box) {
+    box.style.transform = `scale(${currentZoom})`;
+    box.style.transition = 'transform 0.2s ease';
+  }
+  if (label) {
+    label.textContent = Math.round(currentZoom * 100) + '%';
+  }
+}
