@@ -43,7 +43,9 @@ function selectShape(btn, shapeClass, shapeName) {
   currentShape = shapeName;
   const box = document.getElementById('mockupBox');
   const hasImg = box.classList.contains('has-image');
-  box.className = 'sticker-mockup ' + shapeClass + (hasImg ? ' has-image' : '');
+    const isDieCut = shapeName.includes('Die-cut') ? ' is-diecut' : '';
+  box.className = 'sticker-mockup ' + shapeClass + (hasImg ? ' has-image' : '') + isDieCut;
+
   document.getElementById('summaryShape').textContent = shapeName;
   updateLineLink();
 }
