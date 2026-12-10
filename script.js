@@ -52,7 +52,7 @@ function updateCustomSize() {
 }
 
 function changeQty(delta) {
-  currentQty = Math.max(0, currentQty + delta);
+  currentQty = Math.max(3, currentQty + delta);
   const inputEl = document.getElementById('customQtyInput');
   if (inputEl) inputEl.value = currentQty;
   calculatePrice();
@@ -64,7 +64,7 @@ function openCustomQty() {
     box.style.display = box.style.display === 'none' ? 'flex' : 'none';
     const inputEl = document.getElementById('customQtyInput');
     if (inputEl && box.style.display === 'flex') {
-      inputEl.value = currentQty > 0 ? currentQty : '';
+      inputEl.value = currentQty >= 3 ? currentQty : 3;
       inputEl.focus();
     }
   }
@@ -72,10 +72,9 @@ function openCustomQty() {
 
 function updateCustomQty() {
   const val = parseInt(document.getElementById('customQtyInput').value);
-  currentQty = isNaN(val) ? 0 : Math.max(0, val);
+  currentQty = isNaN(val) ? 3 : Math.max(3, val);
   calculatePrice();
 }
-
 
 function triggerFile() {
   const fileSelector = document.createElement('input');
@@ -114,7 +113,6 @@ function getPiecesPerSheet(w, h) {
 
   return Math.max(1, Math.max(layout1, layout2));
 }
-
 function calculatePrice() {
   const pcsPerSheet = getPiecesPerSheet(currentWidth, currentHeight);
   const totalPcs = pcsPerSheet * currentQty;
@@ -131,11 +129,12 @@ function calculatePrice() {
   }
 
   let subtotal = currentRate * currentQty;
-  let discount = currentQty >= 50 ? Math.round(subtotal * 0.20) : (currentQty >= 20 ? Math.round(subtotal * 0.10) : 0);
-  document.getElementById('discountText').textContent = discount > 0 ? '- ฿' + discount.toLocaleString() : '- ฿0';
-  document.getElementById('totalPrice').textContent = '฿' + (subtotal - discount).toLocaleString();
+  let shipping = currentQty >= 10 ? 0 : 50;
+  document.getElementById('discountText').textContent = shipping === 0 ? 'ส่งฟรี! (฿0)' : '+ ฿' + shipping;
+  document.getElementById('totalPrice').textContent = '฿' + (subtotal + shipping).toLocaleString();
   updateLineLink();
 }
+
 
 function getOrderText() {
   const total = document.getElementById('totalPrice').textContent;
