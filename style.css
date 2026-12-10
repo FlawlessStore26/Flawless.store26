@@ -163,3 +163,13 @@ body.dark-mode #upPlaceholder {
   color: #a1a1aa !important;
 }
 
+/* === แก้ช่องกรอกตัวเลขกำหนดเองในโหมดมืดให้เห็นชัดเจน === */
+body.dark-mode input[type="number"],
+body.dark-mode input[type="text"],
+body.dark-mode #customW,
+body.dark-mode #customH,
+body.dark-mode #customQtyInput {
+  background-color: #27272a !important;
+  color: #ffffff !important;
+  border-color: #3f3f46 !important;
+}
