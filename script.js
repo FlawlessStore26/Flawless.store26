@@ -1,5 +1,5 @@
 let currentShape = 'ไดคัทตามทรง (Die-cut)';
-let currentMaterial = 'PVC ขาวมัน (กันน้ำ 100%)';
+let currentMaterial = 'PP ด้าน/เงา (กันน้ำ 100%)';
 let currentRate = 45;
 let currentWidth = 5;
 let currentHeight = 5;
