@@ -10,7 +10,8 @@ let currentQty = 3;
 const VALID_CODES = {
   "FLAWLESS10": 0.10, // ลด 10%
   "INFLU10": 0.10,    // ลด 10%
-  "VIP10": 0.10       // ลด 10%
+  "VIP10": 0.10,      // ลด 10%
+  "SHXTZ10": 0.10     // ลด 10% (จำกัด 50 สิทธิ์)
 };
 let currentDiscountRate = 0;
 let appliedCodeName = "";
@@ -26,7 +27,13 @@ function applyPromoCode() {
     currentDiscountRate = VALID_CODES[input];
     appliedCodeName = input;
     msg.style.color = "#16a34a";
-    msg.textContent = `✓ ใช้โค้ด ${input} สำเร็จ! ลดค่าสติกเกอร์ ${currentDiscountRate * 100}%`;
+    
+    // แสดงข้อความพิเศษสำหรับโค้ด SHXTZ10
+    if (input === "SHXTZ10") {
+      msg.textContent = `✓ ใช้โค้ด ${input} สำเร็จ! ลดค่าสติกเกอร์ ${currentDiscountRate * 100}% (จำกัด 50 สิทธิ์แรกเท่านั้น)`;
+    } else {
+      msg.textContent = `✓ ใช้โค้ด ${input} สำเร็จ! ลดค่าสติกเกอร์ ${currentDiscountRate * 100}%`;
+    }
   } else {
     currentDiscountRate = 0;
     appliedCodeName = "";
@@ -43,13 +50,12 @@ function selectShape(btn, shapeClass, shapeName) {
   currentShape = shapeName;
   const box = document.getElementById('mockupBox');
   const hasImg = box.classList.contains('has-image');
-    const isDieCut = shapeName.includes('Die-cut') ? ' is-diecut' : '';
+  const isDieCut = shapeName.includes('Die-cut') ? ' is-diecut' : '';
   box.className = 'sticker-mockup ' + shapeClass + (hasImg ? ' has-image' : '') + isDieCut;
 
   document.getElementById('summaryShape').textContent = shapeName;
   updateLineLink();
 }
-
 
 function selectMaterial(btn, matName, rate) {
   document.querySelectorAll('#materialGroup .pill-btn').forEach(b => b.classList.remove('active'));
@@ -144,12 +150,10 @@ function triggerFile() {
       img.style.display = 'block';
       document.getElementById('placeholderText').style.display = 'none';
         
-            document.getElementById('mockupBox').classList.add('has-image');
+      document.getElementById('mockupBox').classList.add('has-image');
       if (currentShape.includes('Die-cut')) {
         document.getElementById('mockupBox').classList.add('is-diecut');
       }
-
-
     };
     reader.readAsDataURL(file);
   };
@@ -235,290 +239,9 @@ function updateLineLink() {
   }
 }
 
-
-function copyOrderSummary()  { 
+function copyOrderSummary() { 
   navigator.clipboard.writeText(getOrderText());
   const toast = document.getElementById('toast');
   toast.classList.add('show');
   setTimeout(() => toast.classList.remove('show'), 2500);
-}
-function downloadQuotationPDF() {
-  const today = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
-  const pcsPerSheet = getPiecesPerSheet(currentWidth, currentHeight);
-  const totalPcs = (pcsPerSheet * currentQty).toLocaleString();
-  const subtotal = currentRate * currentQty;
-  const discountAmount = Math.floor(subtotal * currentDiscountRate);
-  const shipping = currentQty >= 10 ? 0 : 50;
-  const finalTotal = (subtotal - discountAmount) + shipping;
-  const notes = document.getElementById('orderNotes').value || '-';
-
-  const printWin = window.open('', '_blank', 'width=800,height=900');
-  printWin.document.write(`
-    <!DOCTYPE html>
-    <html lang="th">
-    <head>
-      <meta charset="UTF-8">
-      <title>ใบเสนอราคา - Flawless.Store</title>
-      <link href="https://googleapis.com" rel="stylesheet">
-      <style>
-        body { font-family: 'Prompt', sans-serif; color: #111; padding: 40px; max-width: 750px; margin: auto; }
-        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #111; padding-bottom: 20px; margin-bottom: 25px; }
-        .brand { display: flex; align-items: center; gap: 12px; }
-        .brand img { width: 45px; height: 45px; border-radius: 8px; object-fit: cover; }
-        .brand-name { font-size: 22px; font-weight: 600; }
-        .doc-title { text-align: right; }
-        .doc-title h2 { margin: 0; font-size: 20px; }
-        .doc-title p { margin: 4px 0 0; font-size: 13px; color: #555; }
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
-        th { background: #f4f4f5; text-align: left; padding: 12px; border-bottom: 1px solid #ddd; }
-        td { padding: 12px; border-bottom: 1px solid #eee; vertical-align: top; }
-        .text-right { text-align: right; }
-        .summary { width: 280px; margin-left: auto; margin-top: 20px; font-size: 14px; }
-        .summary-row { display: flex; justify-content: space-between; padding: 6px 0; }
-        .summary-total { border-top: 2px solid #111; margin-top: 8px; padding-top: 10px; font-size: 18px; font-weight: 600; }
-        .footer { margin-top: 50px; padding-top: 15px; border-top: 1px dashed #ccc; font-size: 12px; color: #666; line-height: 1.6; }
-        @media print { body { padding: 20px; } }
-      </style>
-    </head>
-    <body>
-      <div class="header">
-        <div class="brand">
-          <img src="${window.location.origin}/logo.png.png" alt="Logo" onerror="this.style.display='none'">
-          <div>
-            <div class="brand-name">Flawless.Store</div>
-            <div style="font-size: 12px; color: #555;">บริการผลิตสติกเกอร์คุณภาพสูง · LINE: @686bbdxs</div>
-          </div>
-        </div>
-        <div class="doc-title">
-          <h2>ใบเสนอราคา (Quotation)</h2>
-          <p>วันที่ออกเอกสาร: ${today}</p>
-        </div>
-      </div>
-
-      <table>
-        <thead>
-          <tr>
-            <th>รายการสินค้า / รายละเอียดสเปก</th>
-            <th class="text-right">ราคา/แผ่น</th>
-            <th class="text-right">จำนวน</th>
-            <th class="text-right">รวมเงิน</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-              <strong>สติกเกอร์สั่งผลิตตามแบบ (${currentShape})</strong><br>
-              • เนื้อวัสดุ: ${currentMaterial}<br>
-              • ขนาดชิ้นงาน: ${currentWidth} x ${currentHeight} ซม. (ได้ประมาณ ${pcsPerSheet} ดวง/แผ่น)<br>
-              • จำนวนดวงรวมโดยประมาณ: ${totalPcs} ดวง<br>
-              • หมายเหตุ: ${notes}
-            </td>
-            <td class="text-right">฿${currentRate.toLocaleString()}</td>
-            <td class="text-right">${currentQty} แผ่น A4</td>
-            <td class="text-right">฿${subtotal.toLocaleString()}</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div class="summary">
-        <div class="summary-row"><span>รวมค่าผลิต:</span><span>฿${subtotal.toLocaleString()}</span></div>
-        ${discountAmount > 0 ? `<div class="summary-row" style="color: #16a34a;"><span>ส่วนลดโค้ด (${appliedCodeName}):</span><span>- ฿${discountAmount.toLocaleString()}</span></div>` : ''}
-        <div class="summary-row"><span>ค่าจัดส่งพัสดุ:</span><span>${shipping === 0 ? 'ส่งฟรี! (฿0)' : '฿' + shipping}</span></div>
-        <div class="summary-row summary-total"><span>ยอดรวมสุทธิ:</span><span>฿${finalTotal.toLocaleString()}</span></div>
-      </div>
-
-      <div class="footer">
-        <strong>หมายเหตุ:</strong><br>
-        1. เอกสารฉบับนี้เป็นใบเสนอราคาประเมินเบื้องต้นจากระบบออนไลน์ของ Flawless.Store<br>
-        2. หากต้องการยืนยันการสั่งผลิต กรุณาส่งไฟล์งานและใบเสนอราคานี้ที่ LINE Official: <strong>@686bbdxs</strong>
-      </div>
-
-      <script>
-        window.onload = function() {
-          setTimeout(function() { window.print(); }, 500);
-        };
-      </script>
-    </body>
-    </html>
-  `);
-  printWin.document.close();
-}
-
-const notesEl = document.getElementById('orderNotes');
-if (notesEl) notesEl.addEventListener('input', updateLineLink);
-
-calculatePrice();
-
-// === AI UPSCALE MODULE ===
-let upSourceImg = null;
-let upScale = 2;
-let upResultDataUrl = '';
-
-function switchTab(tab) {
-  const mainEl = document.querySelector('main.container');
-  const upEl = document.getElementById('upscaleSection');
-  const btnOrder = document.getElementById('navOrderBtn');
-  const btnUp = document.getElementById('navUpscaleBtn');
-
-  if (tab === 'upscale') {
-    mainEl.style.display = 'none';
-    upEl.style.display = 'block';
-    btnOrder.classList.remove('active');
-    btnUp.classList.add('active');
-  } else {
-    mainEl.style.display = 'block';
-    upEl.style.display = 'none';
-    btnOrder.classList.add('active');
-    btnUp.classList.remove('active');
-  }
-}
-
-function setUpscaleFactor(btn, factor) {
-  document.querySelectorAll('#scaleGroup .pill-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  upScale = factor;
-}
-
-function triggerUpscaleFile() {
-  const inp = document.createElement('input');
-  inp.type = 'file';
-  inp.accept = 'image/*';
-  inp.onchange = function(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    document.getElementById('upFileName').textContent = 'ไฟล์ที่เลือก: ' + file.name;
-    const reader = new FileReader();
-    reader.onload = function(ev) {
-      const img = new Image();
-      img.onload = function() {
-        upSourceImg = img;
-        document.getElementById('origDim').textContent = img.width + ' x ' + img.height + ' px';
-        document.getElementById('upPreviewImg').src = ev.target.result;
-        document.getElementById('upPreviewImg').style.display = 'block';
-        document.getElementById('upPlaceholder').style.display = 'none';
-        processUpscale();
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
-  };
-  inp.click();
-}
-
-function processUpscale() {
-  if (!upSourceImg) {
-    alert('กรุณาเลือกรูปภาพก่อนครับ');
-    return;
-  }
-
-  const btn = document.querySelector('#upscaleSection .btn-primary');
-  const oldText = btn ? btn.textContent : '';
-  if (btn) btn.textContent = 'กำลังขยายภาพให้คมชัด... ⏳';
-
-  setTimeout(() => {
-    try {
-      const canvas = document.createElement('canvas');
-      const w = upSourceImg.width * upScale;
-      const h = upSourceImg.height * upScale;
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(upSourceImg, 0, 0, w, h);
-
-      // Unsharp Mask รีดขอบภาพให้คมขึ้น
-      const imgData = ctx.getImageData(0, 0, w, h);
-      const data = imgData.data;
-      const copy = new Uint8ClampedArray(data);
-      const strength = 0.65;
-
-      for (let y = 1; y < h - 1; y++) {
-        for (let x = 1; x < w - 1; x++) {
-          const i = (y * w + x) * 4;
-          for (let c = 0; c < 3; c++) {
-            const center = copy[i + c];
-            const neighbors = (
-              copy[((y - 1) * w + x) * 4 + c] +
-              copy[((y + 1) * w + x) * 4 + c] +
-              copy[(y * w + (x - 1)) * 4 + c] +
-              copy[(y * w + (x + 1)) * 4 + c]
-            ) / 4;
-            const diff = center - neighbors;
-            data[i + c] = Math.min(255, Math.max(0, center + diff * strength));
-          }
-        }
-      }
-      ctx.putImageData(imgData, 0, 0);
-
-      upResultDataUrl = canvas.toDataURL('image/png');
-      document.getElementById('upPreviewImg').src = upResultDataUrl;
-      document.getElementById('upPreviewImg').style.display = 'block';
-      document.getElementById('upPlaceholder').style.display = 'none';
-      document.getElementById('newDim').textContent = w + ' x ' + h + ' px (' + upScale + 'x)';
-      document.getElementById('downloadUpBtn').style.display = 'block';
-      document.getElementById('useForStickerBtn').style.display = 'block';
-    } catch (err) {
-      alert('ไฟล์ภาพมีขนาดใหญ่เกินไป ลองเลือกขยาย 2x แทนครับ');
-    }
-    if (btn) btn.textContent = oldText;
-  }, 50);
-}
-
-function downloadUpscaled() {
-  if (!upResultDataUrl) return;
-  const a = document.createElement('a');
-  a.href = upResultDataUrl;
-  a.download = 'flawless-upscaled-' + upScale + 'x.png';
-  a.click();
-}
-
-function useUpscaledForSticker() {
-  if (!upResultDataUrl) return;
-  const img = document.getElementById('previewImg');
-  img.src = upResultDataUrl;
-  img.style.display = 'block';
-  document.getElementById('placeholderText').style.display = 'none';
-  document.getElementById('fileNameDisplay').textContent = 'ใช้ภาพที่ Upscale ' + upScale + 'x แล้ว';
-  switchTab('order');
-}
-// === DARK / LIGHT THEME TOGGLE ===
-function toggleTheme() {
-  const isDark = document.body.classList.toggle('dark-mode');
-  const btn = document.getElementById('themeToggleBtn');
-  if (btn) {
-    btn.textContent = isDark ? '☀️ โหมดสว่าง' : '🌙 โหมดมืด';
-  }
-  localStorage.setItem('flawless_theme', isDark ? 'dark' : 'light');
-}
-
-// โหลดธีมที่ลูกค้าเคยเลือกไว้ตอนเปิดเว็บ
-if (localStorage.getItem('flawless_theme') === 'dark') {
-  document.body.classList.add('dark-mode');
-  const btn = document.getElementById('themeToggleBtn');
-  if (btn) btn.textContent = '☀️ โหมดสว่าง';
-}
-// === PREVIEW ZOOM MODULE ===
-let currentZoom = 1;
-
-function zoomPreview(delta) {
-  currentZoom = Math.min(2.5, Math.max(0.6, +(currentZoom + delta).toFixed(1)));
-  applyPreviewZoom();
-}
-
-function resetZoom() {
-  currentZoom = 1;
-  applyPreviewZoom();
-}
-
-function applyPreviewZoom() {
-  const box = document.getElementById('mockupBox');
-  const label = document.getElementById('zoomLevelText');
-  if (box) {
-    box.style.transform = `scale(${currentZoom})`;
-    box.style.transition = 'transform 0.2s ease';
-  }
-  if (label) {
-    label.textContent = Math.round(currentZoom * 100) + '%';
-  }
 }
