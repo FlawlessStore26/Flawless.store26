@@ -4,6 +4,36 @@ let dcLayerName = 'ตัดสีเดียว (1 สี)';
 let dcLayerMultiplier = 1.0;
 let dcQty = 10;
 
+// === ตั้งค่าโค้ดส่วนลด ===
+const DC_VALID_CODES = {
+  "FLAWLESS10": 0.10, // ลด 10%
+  "SHXTZ10": 0.10     // ลด 10% (จำกัด 50 สิทธิ์)
+};
+let dcDiscountRate = 0;
+let dcAppliedCode = "";
+
+function applyDcPromo() {
+  const inputEl = document.getElementById('dcPromoInput');
+  const msgEl = document.getElementById('dcPromoMsg');
+  if (!inputEl || !msgEl) return;
+
+  const code = inputEl.value.trim().toUpperCase();
+  if (DC_VALID_CODES[code]) {
+    dcDiscountRate = DC_VALID_CODES[code];
+    dcAppliedCode = code;
+    msgEl.style.color = "#4ade80";
+    msgEl.textContent = code === "SHXTZ10" 
+      ? "✓ ใช้โค้ด " + code + " สำเร็จ! ลด 10% (จำกัด 50 สิทธิ์แรกเท่านั้น)" 
+      : "✓ ใช้โค้ด " + code + " สำเร็จ! ลด " + (dcDiscountRate * 100) + "%";
+  } else {
+    dcDiscountRate = 0;
+    dcAppliedCode = "";
+    msgEl.style.color = "#f87171";
+    msgEl.textContent = "✕ ไม่พบโค้ดส่วนลดนี้ หรือโค้ดหมดอายุ";
+  }
+  calculateDcPrice();
+}
+
 function selectDcMaterial(btn, name, rate) {
   document.querySelectorAll('#dcMaterialGroup .pill-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
@@ -60,8 +90,10 @@ function calculateDcPrice() {
   }
 
   const subtotal = unitPrice * dcQty;
-  const shipping = subtotal >= 500 ? 0 : 50;
-  const finalTotal = subtotal + shipping;
+  const discountAmount = Math.floor(subtotal * dcDiscountRate);
+  const afterDiscount = subtotal - discountAmount;
+  const shipping = afterDiscount >= 500 ? 0 : 50;
+  const finalTotal = afterDiscount + shipping;
 
   document.getElementById('dcSizeDisplay').textContent = w + ' x ' + h + ' ซม.';
   document.getElementById('dcQtyDisplay').textContent = dcQty + ' ดวง';
@@ -80,12 +112,14 @@ function updateDcLineLink(w, h, unitPrice, finalTotal) {
   if (!btn) return;
   const notes = document.getElementById('dcOrderNotes').value || '-';
   const lineId = '@686bbdxs';
+  const promoLine = dcAppliedCode ? '• โค้ดส่วนลด: ' + dcAppliedCode + ' (ลด ' + (dcDiscountRate * 100) + '%)\n' : '';
 
   const msg = 'สวัสดีครับ สนใจสั่งผลิตสติกเกอร์ดวง / งานตัดประกอบ\n' +
               '• เกรดสติกเกอร์: ' + dcMaterialName + '\n' +
               '• รูปแบบงาน: ' + dcLayerName + '\n' +
               '• ขนาด: ' + w + ' x ' + h + ' ซม.\n' +
               '• จำนวน: ' + dcQty + ' ดวง (เฉลี่ย ฿' + unitPrice + '/ดวง)\n' +
+              promoLine +
               '• รายละเอียดสี/หมายเหตุ: ' + notes + '\n' +
               '• ยอดประเมิน: ฿' + finalTotal.toLocaleString();
 
@@ -113,8 +147,6 @@ function toggleThemeDiecut() {
   }
 }
 
-window.addEventListener('DOMContentLoaded', calculateDcPrice);
-// === ระบบสร้างใบเสนอราคา (PDF / พิมพ์เอกสาร) ===
 function downloadDcQuotation() {
   const w = parseFloat(document.getElementById('dcWidth').value) || 1;
   const h = parseFloat(document.getElementById('dcHeight').value) || 1;
@@ -122,6 +154,7 @@ function downloadDcQuotation() {
   const unitPriceText = document.getElementById('sumDcUnitPrice').textContent;
   const shippingText = document.getElementById('sumDcShipping').textContent;
   const totalText = document.getElementById('dcTotalPrice').textContent;
+  const promoText = dcAppliedCode ? ' (ใช้โค้ด ' + dcAppliedCode + ' ลด ' + (dcDiscountRate * 100) + '%)' : '';
 
   const today = new Date();
   const dateStr = today.toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -131,103 +164,39 @@ function downloadDcQuotation() {
                 Math.floor(100 + Math.random() * 900);
 
   const printWin = window.open('', '_blank', 'width=800,height=900');
-  printWin.document.write(`
-    <!doctype html>
-    <html lang="th">
-    <head>
-      <meta charset="utf-8">
-      <title>ใบเสนอราคา - ${docNo}</title>
-      <style>
-        body { font-family: 'Sarabun', 'Prompt', sans-serif; color: #18181b; padding: 40px; line-height: 1.6; }
-        .header { display: flex; justify-content: space-between; border-bottom: 2px solid #18181b; padding-bottom: 20px; margin-bottom: 25px; }
-        .shop-name { font-size: 24px; font-weight: 700; margin: 0; }
-        .shop-info { font-size: 13px; color: #52525b; margin-top: 4px; }
-        .doc-title { text-align: right; }
-        .doc-title h2 { margin: 0; font-size: 22px; color: #18181b; }
-        .doc-meta { font-size: 13px; color: #52525b; margin-top: 4px; }
-        table { width: 100%; border-collapse: collapse; margin: 25px 0; }
-        th { background-color: #f4f4f5; text-align: left; padding: 12px; border-bottom: 2px solid #e4e4e7; font-size: 14px; }
-        td { padding: 14px 12px; border-bottom: 1px solid #e4e4e7; font-size: 14px; vertical-align: top; }
-        .text-right { text-align: right; }
-        .summary-box { width: 300px; margin-left: auto; margin-top: 20px; }
-        .summary-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; }
-        .total-row { display: flex; justify-content: space-between; padding: 12px 0; border-top: 2px solid #18181b; font-size: 18px; font-weight: 700; margin-top: 8px; }
-        .footer { margin-top: 50px; padding-top: 20px; border-top: 1px solid #e4e4e7; font-size: 12px; color: #71717a; display: flex; justify-content: space-between; }
-        @media print { body { padding: 20px; } }
-      </style>
-    </head>
-    <body>
-      <div class="header">
-        <div>
-          <h1 class="shop-name">Flawless.Store</h1>
-          <div class="shop-info">
-            บริการออกแบบและผลิตสติกเกอร์ครบวงจร<br>
-            LINE Official: @686bbdxs
-          </div>
-        </div>
-        <div class="doc-title">
-          <h2>ใบเสนอราคา (QUOTATION)</h2>
-          <div class="doc-meta">
-            เลขที่เอกสาร: <strong>${docNo}</strong><br>
-            วันที่ออกเอกสาร: ${dateStr}
-          </div>
-        </div>
-      </div>
-
-      <table>
-        <thead>
-          <tr>
-            <th style="width: 50%;">รายการสินค้า / รายละเอียดสเปก</th>
-            <th class="text-right">ขนาด</th>
-            <th class="text-right">จำนวน</th>
-            <th class="text-right">ราคา/หน่วย</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-              <strong>สติกเกอร์ดวง / งานตัดประกอบ</strong><br>
-              • เกรดวัสดุ: ${dcMaterialName}<br>
-              • รูปแบบงาน: ${dcLayerName}<br>
-              • หมายเหตุ: ${notes}
-            </td>
-            <td class="text-right">${w} x ${h} ซม.</td>
-            <td class="text-right">${dcQty.toLocaleString()} ดวง</td>
-            <td class="text-right">${unitPriceText}</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div class="summary-box">
-        <div class="summary-row">
-          <span>ค่าจัดส่งสินค้า:</span>
-          <span>${shippingText}</span>
-        </div>
-        <div class="total-row">
-          <span>ยอดรวมสุทธิ:</span>
-          <span>${totalText}</span>
-        </div>
-      </div>
-
-      <div class="footer">
-        <div>
-          * ใบเสนอราคานี้มีอายุ 15 วัน นับจากวันที่ออกเอกสาร<br>
-          * ราคาประเมินเบื้องต้น อาจมีการปรับเปลี่ยนตามความซับซ้อนของไฟล์งานจริง
-        </div>
-        <div style="text-align: right;">
-          ลงชื่อ ................................................. ผู้เสนอราคา<br>
-          ( Flawless.Store )
-        </div>
-      </div>
-
-      <script>
-        window.onload = function() {
-          window.print();
-        };
-      </script>
-    </body>
-    </html>
-  `);
+  printWin.document.write(
+    '<!doctype html><html lang="th"><head><meta charset="utf-8"><title>ใบเสนอราคา - ' + docNo + '</title>' +
+    '<style>' +
+    'body { font-family: sans-serif; color: #18181b; padding: 40px; line-height: 1.6; }' +
+    '.header { display: flex; justify-content: space-between; border-bottom: 2px solid #18181b; padding-bottom: 20px; margin-bottom: 25px; }' +
+    '.shop-name { font-size: 24px; font-weight: 700; margin: 0; }' +
+    '.shop-info { font-size: 13px; color: #52525b; margin-top: 4px; }' +
+    '.doc-title { text-align: right; }' +
+    '.doc-title h2 { margin: 0; font-size: 22px; }' +
+    '.doc-meta { font-size: 13px; color: #52525b; margin-top: 4px; }' +
+    'table { width: 100%; border-collapse: collapse; margin: 25px 0; }' +
+    'th { background-color: #f4f4f5; text-align: left; padding: 12px; border-bottom: 2px solid #e4e4e7; font-size: 14px; }' +
+    'td { padding: 14px 12px; border-bottom: 1px solid #e4e4e7; font-size: 14px; vertical-align: top; }' +
+    '.text-right { text-align: right; }' +
+    '.summary-box { width: 320px; margin-left: auto; margin-top: 20px; }' +
+    '.summary-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; }' +
+    '.total-row { display: flex; justify-content: space-between; padding: 12px 0; border-top: 2px solid #18181b; font-size: 18px; font-weight: 700; margin-top: 8px; }' +
+    '.footer { margin-top: 50px; padding-top: 20px; border-top: 1px solid #e4e4e7; font-size: 12px; color: #71717a; display: flex; justify-content: space-between; }' +
+    '</style></head><body>' +
+    '<div class="header"><div><h1 class="shop-name">Flawless.Store</h1>' +
+    '<div class="shop-info">บริการออกแบบและผลิตสติกเกอร์ครบวงจร<br>LINE Official: @686bbdxs</div></div>' +
+    '<div class="doc-title"><h2>ใบเสนอราคา (QUOTATION)</h2>' +
+    '<div class="doc-meta">เลขที่เอกสาร: <strong>' + docNo + '</strong><br>วันที่ออกเอกสาร: ' + dateStr + '</div></div></div>' +
+    '<table><thead><tr><th style="width: 50%;">รายการสินค้า / รายละเอียดสเปก</th><th class="text-right">ขนาด</th><th class="text-right">จำนวน</th><th class="text-right">ราคา/หน่วย</th></tr></thead>' +
+    '<tbody><tr><td><strong>สติกเกอร์ดวง / งานตัดประกอบ</strong><br>• เกรดวัสดุ: ' + dcMaterialName + '<br>• รูปแบบงาน: ' + dcLayerName + '<br>• หมายเหตุ: ' + notes + promoText + '</td>' +
+    '<td class="text-right">' + w + ' x ' + h + ' ซม.</td><td class="text-right">' + dcQty.toLocaleString() + ' ดวง</td><td class="text-right">' + unitPriceText + '</td></tr></tbody></table>' +
+    '<div class="summary-box"><div class="summary-row"><span>ค่าจัดส่งสินค้า:</span><span>' + shippingText + '</span></div>' +
+    '<div class="total-row"><span>ยอดรวมสุทธิ:</span><span>' + totalText + '</span></div></div>' +
+    '<div class="footer"><div>* ใบเสนอราคานี้มีอายุ 15 วัน นับจากวันที่ออกเอกสาร<br>* ราคาประเมินเบื้องต้น อาจมีการปรับเปลี่ยนตามความซับซ้อนของไฟล์งานจริง</div>' +
+    '<div style="text-align: right;">ลงชื่อ ................................................. ผู้เสนอราคา<br>( Flawless.Store )</div></div>' +
+    '<script>window.onload = function() { window.print(); };<\/script></body></html>'
+  );
   printWin.document.close();
 }
 
+window.addEventListener('DOMContentLoaded', calculateDcPrice);
