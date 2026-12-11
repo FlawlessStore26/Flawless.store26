@@ -111,7 +111,6 @@ function toggleThemeDiecut() {
   if (btn) {
     btn.textContent = document.body.classList.contains('dark-theme') ? '☀️ โหมดสว่าง' : '🌙 โหมดมืด';
   }
-}
 
 
 window.addEventListener('DOMContentLoaded', calculateDcPrice);
