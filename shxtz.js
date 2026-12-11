@@ -105,11 +105,13 @@ function updateDcLineLink(w, h, unitPrice, finalTotal) {
 
 
 function toggleThemeDiecut() {
+  document.body.classList.toggle('dark-theme');
   document.body.classList.toggle('dark-mode');
   const btn = document.getElementById('themeToggleBtn');
   if (btn) {
-    btn.textContent = document.body.classList.contains('dark-mode') ? '☀️ โหมดสว่าง' : '🌙 โหมดมืด';
+    btn.textContent = document.body.classList.contains('dark-theme') ? '☀️ โหมดสว่าง' : '🌙 โหมดมืด';
   }
 }
+
 
 window.addEventListener('DOMContentLoaded', calculateDcPrice);
