@@ -1,13 +1,54 @@
 <!doctype html>
-<html lang="th">
+<html lang="th" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Flawless.Store — สั่งผลิตสติกเกอร์ดวง & งานตัดประกอบ</title>
   <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/png" href="logo.png.png">
+  <style>
+    /* บังคับโทนสีดำเข้ม (Dark Mode) ให้เหมือนหน้าหลัก */
+    body.dark-theme {
+      background-color: #09090b !important;
+      color: #fafafa !important;
+    }
+    body.dark-theme .navbar {
+      background-color: #09090b !important;
+      border-bottom: 1px solid #27272a !important;
+    }
+    body.dark-theme .card {
+      background-color: #18181b !important;
+      border: 1px solid #27272a !important;
+      color: #fafafa !important;
+    }
+    body.dark-theme .pill-btn {
+      background-color: #27272a !important;
+      color: #e4e4e7 !important;
+      border: 1px solid #3f3f46 !important;
+    }
+    body.dark-theme .pill-btn.active {
+      background-color: #ffffff !important;
+      color: #09090b !important;
+      border-color: #ffffff !important;
+      font-weight: 600;
+    }
+    body.dark-theme input[type="number"],
+    body.dark-theme textarea {
+      background-color: #27272a !important;
+      color: #ffffff !important;
+      border: 1px solid #3f3f46 !important;
+    }
+    body.dark-theme #dcLineOrderBtn {
+      background-color: #ffffff !important;
+      color: #09090b !important;
+      font-weight: 700;
+    }
+    body.dark-theme #dcLineOrderBtn:hover {
+      background-color: #e4e4e7 !important;
+    }
+  </style>
 </head>
-<body>
+<body class="dark-theme dark-mode">
   <header class="navbar">
     <div class="brand">
       <img src="logo.png.png" alt="Flawless.Store" style="height: 32px; width: 32px; border-radius: 6px; object-fit: cover;">
@@ -16,7 +57,7 @@
     <div style="display:flex; gap:8px; align-items:center;">
       <a href="index.html" class="pill-btn" style="padding:8px 16px; font-size:12px; text-decoration:none;">สั่งทำสติกเกอร์ (แผ่น)</a>
       <button type="button" class="pill-btn active" style="padding:8px 16px; font-size:12px;">สั่งสติกเกอร์ดวง / ประกอบ</button>
-      <button type="button" class="pill-btn" id="themeToggleBtn" onclick="toggleThemeDiecut()" style="padding:8px 14px; font-size:12px;">🌙 โหมดมืด</button>
+      <button type="button" class="pill-btn" id="themeToggleBtn" onclick="toggleThemeDiecut()" style="padding:8px 14px; font-size:12px;">☀️ โหมดสว่าง</button>
     </div>
   </header>
 
@@ -60,15 +101,15 @@
             <div class="stepper-top">
               <div>
                 <span class="form-label" style="margin:0;">ขนาดชิ้นงาน (กว้าง x ยาว)</span>
-                <span style="font-size:12px;color:#71717a;">ระบุขนาดจริงเป็นเซนติเมตร</span>
+                <span style="font-size:12px;color:#a1a1aa;">ระบุขนาดจริงเป็นเซนติเมตร</span>
               </div>
               <span class="stepper-value" id="dcSizeDisplay">5 x 5 ซม.</span>
             </div>
             <div style="display:flex; gap:10px; align-items:center; margin-top:10px;">
-              <input type="number" id="dcWidth" value="5" min="1" max="100" step="0.5" oninput="calculateDcPrice()" style="width:90px; padding:10px 14px; border-radius:12px; border:1px solid #e4e4e7; background:#f4f4f5; font-family:inherit; font-size:14px; text-align:center;">
-              <span style="color:#71717a; font-weight:600;">x</span>
-              <input type="number" id="dcHeight" value="5" min="1" max="100" step="0.5" oninput="calculateDcPrice()" style="width:90px; padding:10px 14px; border-radius:12px; border:1px solid #e4e4e7; background:#f4f4f5; font-family:inherit; font-size:14px; text-align:center;">
-              <span style="font-size:13px; color:#71717a;">ซม.</span>
+              <input type="number" id="dcWidth" value="5" min="1" max="100" step="0.5" oninput="calculateDcPrice()" style="width:90px; padding:10px 14px; border-radius:12px; font-family:inherit; font-size:14px; text-align:center;">
+              <span style="color:#a1a1aa; font-weight:600;">x</span>
+              <input type="number" id="dcHeight" value="5" min="1" max="100" step="0.5" oninput="calculateDcPrice()" style="width:90px; padding:10px 14px; border-radius:12px; font-family:inherit; font-size:14px; text-align:center;">
+              <span style="font-size:13px; color:#a1a1aa;">ซม.</span>
             </div>
           </div>
 
@@ -76,7 +117,7 @@
             <div class="stepper-top">
               <div>
                 <span class="form-label" style="margin:0;">จำนวนสั่งผลิต (ดวง)</span>
-                <span style="font-size:12px;color:#71717a;">ขั้นต่ำ 10 ดวง · ค่าส่ง 50.- (สั่งครบ 500.- ส่งฟรี!)</span>
+                <span style="font-size:12px;color:#a1a1aa;">ขั้นต่ำ 10 ดวง · ค่าส่ง 50.- (สั่งครบ 500.- ส่งฟรี!)</span>
               </div>
               <span class="stepper-value" id="dcQtyDisplay">10 ดวง</span>
             </div>
@@ -88,8 +129,8 @@
               <button type="button" class="pill-btn" onclick="openCustomDcQty(this)">กำหนดเอง</button>
             </div>
             <div id="customDcQtyBox" style="display:none; margin-top:10px; gap:10px; align-items:center;">
-              <input type="number" id="customDcQtyInput" value="10" min="1" max="9999" oninput="updateCustomDcQty()" style="width:110px; padding:10px 14px; border-radius:12px; border:1px solid #e4e4e7; background:#f4f4f5; font-family:inherit; font-size:14px; text-align:center;">
-              <span style="font-size:13px; color:#71717a;">ดวง</span>
+              <input type="number" id="customDcQtyInput" value="10" min="1" max="9999" oninput="updateCustomDcQty()" style="width:110px; padding:10px 14px; border-radius:12px; font-family:inherit; font-size:14px; text-align:center;">
+              <span style="font-size:13px; color:#a1a1aa;">ดวง</span>
             </div>
           </div>
         </div>
@@ -111,33 +152,33 @@
           
           <div style="display:flex; flex-direction:column; gap:12px; font-size:14px; margin-bottom:20px;">
             <div style="display:flex; justify-content:space-between;">
-              <span style="color:#71717a;">เกรดสติกเกอร์</span>
+              <span style="color:#a1a1aa;">เกรดสติกเกอร์</span>
               <span style="font-weight:600; text-align:right;" id="sumDcMat">สีมาตรฐาน</span>
             </div>
             <div style="display:flex; justify-content:space-between;">
-              <span style="color:#71717a;">รูปแบบงาน</span>
+              <span style="color:#a1a1aa;">รูปแบบงาน</span>
               <span style="font-weight:600; text-align:right;" id="sumDcLayer">ตัดสีเดียว (1 สี)</span>
             </div>
             <div style="display:flex; justify-content:space-between;">
-              <span style="color:#71717a;">ขนาด / จำนวน</span>
+              <span style="color:#a1a1aa;">ขนาด / จำนวน</span>
               <span style="font-weight:600;" id="sumDcSpec">5 x 5 ซม. · 10 ดวง</span>
             </div>
             <div style="display:flex; justify-content:space-between;">
-              <span style="color:#71717a;">ราคาเฉลี่ยต่อดวง</span>
+              <span style="color:#a1a1aa;">ราคาเฉลี่ยต่อดวง</span>
               <span style="font-weight:600;" id="sumDcUnitPrice">฿4 / ดวง</span>
             </div>
             <div style="display:flex; justify-content:space-between;">
-              <span style="color:#71717a;">ค่าจัดส่ง</span>
+              <span style="color:#a1a1aa;">ค่าจัดส่ง</span>
               <span style="font-weight:600;" id="sumDcShipping">+ ฿50</span>
             </div>
           </div>
 
-          <div style="border-top:1px solid #e4e4e7; padding-top:16px; display:flex; justify-content:space-between; align-items:baseline; margin-bottom:20px;">
+          <div style="border-top:1px solid #27272a; padding-top:16px; display:flex; justify-content:space-between; align-items:baseline; margin-bottom:20px;">
             <span style="font-weight:600; font-size:15px;">ยอดรวมโดยประมาณ</span>
             <span style="font-size:32px; font-weight:700;" id="dcTotalPrice">฿90</span>
           </div>
 
-          <a id="dcLineOrderBtn" href="#" target="_blank" class="btn-primary" style="display:block; text-align:center; text-decoration:none; padding:14px; border-radius:12px; background:#18181b; color:#fff; font-weight:600;">
+          <a id="dcLineOrderBtn" href="#" target="_blank" class="btn-primary" style="display:block; text-align:center; text-decoration:none; padding:14px; border-radius:12px;">
             สั่งผลิต & ส่งยอดเข้า LINE →
           </a>
         </div>
