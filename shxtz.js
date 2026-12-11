@@ -63,14 +63,14 @@ function calculateDcPrice() {
   const shipping = subtotal >= 500 ? 0 : 50;
   const finalTotal = subtotal + shipping;
 
-  document.getElementById('dcSizeDisplay').textContent = `${w} x ${h} ซม.`;
-  document.getElementById('dcQtyDisplay').textContent = `${dcQty} ดวง`;
+  document.getElementById('dcSizeDisplay').textContent = w + ' x ' + h + ' ซม.';
+  document.getElementById('dcQtyDisplay').textContent = dcQty + ' ดวง';
   document.getElementById('sumDcMat').textContent = dcMaterialName;
   document.getElementById('sumDcLayer').textContent = dcLayerName;
-  document.getElementById('sumDcSpec').textContent = `${w} x ${h} ซม. · ${dcQty} ดวง`;
-  document.getElementById('sumDcUnitPrice').textContent = `฿${unitPrice} / ดวง`;
-  document.getElementById('sumDcShipping').textContent = shipping === 0 ? 'ส่งฟรี! (฿0)' : `+ ฿${shipping}`;
-  document.getElementById('dcTotalPrice').textContent = `฿${finalTotal.toLocaleString()}`;
+  document.getElementById('sumDcSpec').textContent = w + ' x ' + h + ' ซม. · ' + dcQty + ' ดวง';
+  document.getElementById('sumDcUnitPrice').textContent = '฿' + unitPrice + ' / ดวง';
+  document.getElementById('sumDcShipping').textContent = shipping === 0 ? 'ส่งฟรี! (฿0)' : '+ ฿' + shipping;
+  document.getElementById('dcTotalPrice').textContent = '฿' + finalTotal.toLocaleString();
 
   updateDcLineLink(w, h, unitPrice, finalTotal);
 }
@@ -81,13 +81,13 @@ function updateDcLineLink(w, h, unitPrice, finalTotal) {
   const notes = document.getElementById('dcOrderNotes').value || '-';
   const lineId = '@686bbdxs';
 
-  const msg = `สวัสดีครับ สนใจสั่งผลิตสติกเกอร์ดวง / งานตัดประกอบ\n` +
-              `• เกรดสติกเกอร์: ${dcMaterialName}\n` +
-              `• รูปแบบงาน: ${dcLayerName}\n` +
-              `• ขนาด: ${w} x ${h} ซม.\n` +
-              `• จำนวน: ${dcQty} ดวง (เฉลี่ย ฿${unitPrice}/ดวง)\n` +
-              `• รายละเอียดสี/หมายเหตุ: ${notes}\n` +
-              `• ยอดประเมิน: ฿${finalTotal.toLocaleString()}`;
+  const msg = 'สวัสดีครับ สนใจสั่งผลิตสติกเกอร์ดวง / งานตัดประกอบ\n' +
+              '• เกรดสติกเกอร์: ' + dcMaterialName + '\n' +
+              '• รูปแบบงาน: ' + dcLayerName + '\n' +
+              '• ขนาด: ' + w + ' x ' + h + ' ซม.\n' +
+              '• จำนวน: ' + dcQty + ' ดวง (เฉลี่ย ฿' + unitPrice + '/ดวง)\n' +
+              '• รายละเอียดสี/หมายเหตุ: ' + notes + '\n' +
+              '• ยอดประเมิน: ฿' + finalTotal.toLocaleString();
 
   const text = encodeURIComponent(msg);
   const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
@@ -102,7 +102,7 @@ function updateDcLineLink(w, h, unitPrice, finalTotal) {
       alert('คัดลอกรายละเอียดออเดอร์เรียบร้อยแล้ว! กดวาง (Ctrl+V) ในแชท LINE ได้เลยครับ');
     };
   }
-
+}
 
 function toggleThemeDiecut() {
   document.body.classList.toggle('dark-theme');
@@ -111,6 +111,6 @@ function toggleThemeDiecut() {
   if (btn) {
     btn.textContent = document.body.classList.contains('dark-theme') ? '☀️ โหมดสว่าง' : '🌙 โหมดมืด';
   }
-
+}
 
 window.addEventListener('DOMContentLoaded', calculateDcPrice);
