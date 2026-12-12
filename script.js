@@ -315,22 +315,26 @@ function getOrderText() {
   const shippingAmt = currentQty >= 10 ? 0 : 50;
   const finalAmt = (subtotal - discountAmt) + shippingAmt;
 
+  const sMap = { 'ไดคัทตามทรง (Die-cut)': 1, 'วงกลม (Circle)': 2, 'สี่เหลี่ยม (Square)': 3 };
+  const mMap = { 'PP ด้าน/เงา (กันน้ำ 100%)': 1, 'PVC ด้าน/เงา (กันน้ำ)': 2, 'CLEAR ใส (กันน้ำ)': 3, 'กระดาษด้าน/เงา': 4, 'กระดาษคราฟท์': 5, 'โฮโลแกรม': 6, 'ฟอยล์ทอง/เงิน': 7 };
+  const lMap = { 'เคลือบเงา (Gloss)': 1, 'เคลือบด้าน (Matte)': 2 };
+
+  const imgCode = uploadedImageUrl ? uploadedImageUrl.replace(/^https?:\/\/[^\/]+\//, '') : '0';
   const payload = [
-    currentShape,
-    currentMaterial,
-    currentLamination,
-    `${currentWidth}x${currentHeight} ซม.`,
-    `${currentQty} แผ่น (${totalPcs} ดวง)`,
-    appliedCodeName || 'NONE',
+    sMap[currentShape] || 1,
+    mMap[currentMaterial] || 1,
+    lMap[currentLamination] || 1,
+    `${currentWidth}x${currentHeight}`,
+    `${currentQty}_${totalPcs.replace(/,/g, '')}`,
+    appliedCodeName || '0',
     discountAmt,
     shippingAmt,
     finalAmt,
-    uploadedImageUrl || ''
-  ].join('|');
+    imgCode
+  ].join('-');
 
   const sig = makeFlawlessSig(payload);
-  const encodedBill = btoa(encodeURIComponent(payload + '|' + sig));
-  const verifyUrl = window.location.origin + window.location.pathname + '?bill=' + encodedBill;
+  const verifyUrl = window.location.origin + window.location.pathname + '?b=' + payload + '-' + sig;
 
   return `สวัสดีครับ สนใจสั่งผลิตสติกเกอร์ Flawless.Store\n` +
          `• รูปทรง: ${currentShape}\n` +
@@ -345,6 +349,7 @@ function getOrderText() {
          `🔎 เช็กบิลจริง: ${verifyUrl}\n` +
          `(เดี๋ยวส่งไฟล์รูปงานให้ในแชทนี้ครับ)`;
 }
+
 
 
 function updateLineLink() {
@@ -656,20 +661,32 @@ function applyPreviewZoom() {
 // === RECEIPT VERIFICATION MODAL ===
 window.addEventListener('DOMContentLoaded', () => {
   const params = new URLSearchParams(window.location.search);
-  const billParam = params.get('bill');
+  const billParam = params.get('b');
   if (!billParam) return;
 
   const modal = document.createElement('div');
   modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
 
   try {
-    const decoded = decodeURIComponent(atob(billParam));
-    const parts = decoded.split('|');
-    if (parts.length !== 11) throw new Error('Invalid format');
+    const parts = billParam.split('-');
+    if (parts.length < 11) throw new Error('Invalid format');
 
-    const [shape, mat, lam, sizeStr, qtyStr, code, discountStr, shippingStr, totalStr, imgUrl, sig] = parts;
-    const rawPayload = [shape, mat, lam, sizeStr, qtyStr, code, discountStr, shippingStr, totalStr, imgUrl].join('|');
+    const sig = parts.pop();
+    const imgCode = parts.pop();
+    const [sCode, mCode, lCode, sizeStr, qtyRaw, code, discountStr, shippingStr, totalStr] = parts;
+    const rawPayload = [sCode, mCode, lCode, sizeStr, qtyRaw, code, discountStr, shippingStr, totalStr, imgCode].join('-');
     if (sig !== makeFlawlessSig(rawPayload)) throw new Error('Signature mismatch');
+
+    const sRev = { '1': 'ไดคัทตามทรง (Die-cut)', '2': 'วงกลม (Circle)', '3': 'สี่เหลี่ยม (Square)' };
+    const mRev = { '1': 'PP ด้าน/เงา (กันน้ำ 100%)', '2': 'PVC ด้าน/เงา (กันน้ำ)', '3': 'CLEAR ใส (กันน้ำ)', '4': 'กระดาษด้าน/เงา', '5': 'กระดาษคราฟท์', '6': 'โฮโลแกรม', '7': 'ฟอยล์ทอง/เงิน' };
+    const lRev = { '1': 'เคลือบเงา (Gloss)', '2': 'เคลือบด้าน (Matte)' };
+
+    const shape = sRev[sCode] || sCode;
+    const mat = mRev[mCode] || mCode;
+    const lam = lRev[lCode] || lCode;
+    const [qSheet, qPcs] = qtyRaw.split('_');
+    const qtyStr = qPcs ? `${qSheet} แผ่น (${Number(qPcs).toLocaleString()} ดวง)` : qtyRaw;
+    const imgUrl = (imgCode && imgCode !== '0') ? ('https://' + 'i.ibb.' + 'co/' + imgCode) : '';
 
     const imgBtnHtml = imgUrl
       ? `<a href="${imgUrl}" target="_blank" style="display:block;text-align:center;margin-top:12px;padding:10px;border-radius:10px;background:#27272a;color:#4ade80;text-decoration:none;font-size:13px;font-weight:600;border:1px solid #3f3f46;">🖼️ เปิดดูไฟล์รูปตัวอย่างงานต้นฉบับ</a>`
@@ -682,9 +699,9 @@ window.addEventListener('DOMContentLoaded', () => {
         <div><strong>รูปทรง:</strong> ${shape}</div>
         <div><strong>เนื้อวัสดุ:</strong> ${mat}</div>
         <div><strong>การเคลือบผิว:</strong> ${lam}</div>
-        <div><strong>ขนาด:</strong> ${sizeStr}</div>
+        <div><strong>ขนาด:</strong> ${sizeStr} ซม.</div>
         <div><strong>จำนวน:</strong> ${qtyStr}</div>
-        <div><strong>โค้ดส่วนลด (${code}):</strong> <span style="color:#4ade80;">-฿${discountStr}</span></div>
+        <div><strong>โค้ดส่วนลด (${code === '0' ? 'ไม่ได้ใช้' : code}):</strong> <span style="color:#4ade80;">-฿${discountStr}</span></div>
         <div><strong>ค่าจัดส่ง:</strong> ฿${shippingStr}</div>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;">
