@@ -339,5 +339,31 @@ body:not(.dark-mode) .gallery-desc {
   }
 }
 
+/* ปรับแต่งแถบเมนูด้านบนและปุ่มใช้โค้ดให้สวยงามในหน้าจอมือถือ */
+@media (max-width: 900px) {
+  .navbar {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+  }
+
+  .navbar > div:last-child {
+    width: 100% !important;
+    overflow-x: auto !important;
+    padding-bottom: 4px !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .navbar .pill-btn {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* ป้องกันปุ่มใช้โค้ดตัดบรรทัด */
+  button[onclick="applyPromoCode()"] {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+}
 
 
