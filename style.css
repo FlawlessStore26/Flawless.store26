@@ -331,5 +331,21 @@ body:not(.dark-mode) .gallery-desc {
   margin-bottom: 20px !important;
 }
 
+/* เฉพาะหน้าจอมือถือและแท็บเล็ต: ยกกล่องตัวอย่างขึ้นบนสุด และปลดล็อกไม่ให้ลอยซ้อนทับ */
+@media (max-width: 900px) {
+  .app-grid {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .app-grid > div:last-child,
+  .summary-card {
+    order: -1 !important;
+    position: static !important;
+    top: auto !important;
+    width: 100% !important;
+    margin-bottom: 20px !important;
+  }
+}
 
 
