@@ -170,7 +170,7 @@
 
       </div>
     </div>
-        <!-- ส่วนแสดงตัวอย่างเนื้อสติกเกอร์ (Material Gallery) -->
+            <!-- ส่วนแสดงตัวอย่างเนื้อสติกเกอร์ (Material Gallery) -->
     <section class="card" style="margin-top: 28px;">
       <div class="card-header">
         <div class="card-title">📸 ตัวอย่างเนื้อสติกเกอร์และงานผลิตจริง</div>
@@ -180,7 +180,10 @@
       <div class="material-gallery">
         <!-- รายการที่ 1 -->
         <div class="gallery-item">
-          <img src="sample-pp.jpg" alt="สติกเกอร์ PP ด้าน/เงา" onerror="this.src='https://placehold.co'">
+          <div class="sample-visual" style="background: linear-gradient(135deg, #f4f4f5, #d4d4d8); color: #18181b;">
+            <img src="sample-pp.jpg" alt="PP" onload="this.style.display='block'" onerror="this.style.display='none'">
+            <span>PP MATTE / GLOSS</span>
+          </div>
           <div class="gallery-info">
             <span class="gallery-badge">ยอดนิยม · 45.-</span>
             <div class="gallery-title">PP ด้าน / เงา (กันน้ำ 100%)</div>
@@ -190,7 +193,10 @@
 
         <!-- รายการที่ 2 -->
         <div class="gallery-item">
-          <img src="sample-pvc.jpg" alt="สติกเกอร์ PVC" onerror="this.src='https://placehold.co'">
+          <div class="sample-visual" style="background: linear-gradient(135deg, #27272a, #3f3f46); color: #ffffff;">
+            <img src="sample-pvc.jpg" alt="PVC" onload="this.style.display='block'" onerror="this.style.display='none'">
+            <span>PVC OUTDOOR 100%</span>
+          </div>
           <div class="gallery-info">
             <span class="gallery-badge">ทนแดดทนฝน · 65.-</span>
             <div class="gallery-title">PVC ด้าน / เงา (กันน้ำ 100%)</div>
@@ -200,7 +206,10 @@
 
         <!-- รายการที่ 3 -->
         <div class="gallery-item">
-          <img src="sample-clear.jpg" alt="สติกเกอร์ใส CLEAR" onerror="this.src='https://placehold.co'">
+          <div class="sample-visual checkered-bg" style="color: #ffffff;">
+            <img src="sample-clear.jpg" alt="CLEAR" onload="this.style.display='block'" onerror="this.style.display='none'">
+            <span style="background: rgba(0,0,0,0.6); padding: 6px 12px; border-radius: 8px;">CLEAR ใส (โชว์พื้นผิว)</span>
+          </div>
           <div class="gallery-info">
             <span class="gallery-badge">โชว์พื้นผิว · 65.-</span>
             <div class="gallery-title">CLEAR ใส (กันน้ำ 100%)</div>
@@ -210,7 +219,10 @@
 
         <!-- รายการที่ 4 -->
         <div class="gallery-item">
-          <img src="sample-holo.jpg" alt="สติกเกอร์โฮโลแกรม" onerror="this.src='https://placehold.co'">
+          <div class="sample-visual" style="background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 25%, #a1c4fd 50%, #c2e9fb 75%, #d4fc79 100%); color: #18181b;">
+            <img src="sample-holo.jpg" alt="HOLOGRAM" onload="this.style.display='block'" onerror="this.style.display='none'">
+            <span>✨ PET HOLOGRAM ✨</span>
+          </div>
           <div class="gallery-info">
             <span class="gallery-badge">เล่นแสงรุ้ง · 70.-</span>
             <div class="gallery-title">PET โฮโลแกรม (กันน้ำ 100%)</div>
@@ -220,7 +232,10 @@
 
         <!-- รายการที่ 5 -->
         <div class="gallery-item">
-          <img src="sample-foil.jpg" alt="สติกเกอร์ฟอยล์ทอง/เงิน" onerror="this.src='https://placehold.co'">
+          <div class="sample-visual" style="background: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c); color: #18181b;">
+            <img src="sample-foil.jpg" alt="FOIL" onload="this.style.display='block'" onerror="this.style.display='none'">
+            <span>GOLD / SILVER FOIL</span>
+          </div>
           <div class="gallery-info">
             <span class="gallery-badge">พรีเมียม · 70.-</span>
             <div class="gallery-title">PET ฟอยล์ทอง / เงิน</div>
@@ -230,7 +245,10 @@
 
         <!-- รายการที่ 6 -->
         <div class="gallery-item">
-          <img src="sample-paper.jpg" alt="สติกเกอร์กระดาษและคราฟท์" onerror="this.src='https://placehold.co'">
+          <div class="sample-visual" style="background: linear-gradient(135deg, #d6b88d, #b59262); color: #291d0e;">
+            <img src="sample-paper.jpg" alt="KRAFT" onload="this.style.display='block'" onerror="this.style.display='none'">
+            <span>PAPER & KRAFT</span>
+          </div>
           <div class="gallery-info">
             <span class="gallery-badge">ประหยัด · เริ่ม 29.-</span>
             <div class="gallery-title">กระดาษขาว / กระดาษคราฟท์</div>
@@ -239,6 +257,7 @@
         </div>
       </div>
     </section>
+
 
   </main>
   <section id="upscaleSection" class="container" style="display:none;">
