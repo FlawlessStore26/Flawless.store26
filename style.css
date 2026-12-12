@@ -213,6 +213,81 @@ body.dark-mode .sticker-mockup.square {
   border: 1px solid #e4e4e7 !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
 }
+/* === แกลเลอรีตัวอย่างเนื้อสติกเกอร์ === */
+.material-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.gallery-item {
+  background: #1f1f23;
+  border: 1px solid #2e2e32;
+  border-radius: 14px;
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.gallery-item:hover {
+  transform: translateY(-3px);
+  border-color: #52525b;
+}
+
+.gallery-item img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  display: block;
+  border-bottom: 1px solid #2e2e32;
+}
+
+.gallery-info {
+  padding: 14px;
+}
+
+.gallery-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #27272a;
+  color: #e4e4e7;
+  margin-bottom: 8px;
+}
+
+.gallery-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 4px;
+}
+
+.gallery-desc {
+  font-size: 12px;
+  color: #a1a1aa;
+  line-height: 1.5;
+}
+
+/* รองรับโหมดสว่าง (Light Mode) */
+body:not(.dark-mode) .gallery-item {
+  background: #fafafa;
+  border-color: #e4e4e7;
+}
+body:not(.dark-mode) .gallery-item img {
+  border-bottom-color: #e4e4e7;
+}
+body:not(.dark-mode) .gallery-badge {
+  background: #e4e4e7;
+  color: #18181b;
+}
+body:not(.dark-mode) .gallery-title {
+  color: #18181b;
+}
+body:not(.dark-mode) .gallery-desc {
+  color: #52525b;
+}
 
 
 
