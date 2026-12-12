@@ -197,6 +197,32 @@ function triggerFile() {
       renderStickerPreview();
     };
     reader.readAsDataURL(file);
+        uploadedImageUrl = '';
+    const statusEl = document.getElementById('fileNameDisplay');
+    statusEl.textContent = '⏳ กำลังอัปโหลดรูปภาพ... (' + file.name + ')';
+
+    const formData = new FormData();
+    formData.append('image', file);
+
+        fetch('https://' + 'api.' + 'imgbb.' + 'com/1/upload?key=' + IMGBB_API_KEY, {
+
+      method: 'POST',
+      body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data && data.data && data.data.url) {
+        uploadedImageUrl = data.data.url;
+        statusEl.textContent = '✓ อัปโหลดรูปสำเร็จ: ' + file.name;
+        updateLineLink();
+      } else {
+        statusEl.textContent = 'ไฟล์ที่เลือก: ' + file.name;
+      }
+    })
+    .catch(() => {
+      statusEl.textContent = 'ไฟล์ที่เลือก: ' + file.name;
+    });
+
   };
   fileSelector.click();
 }
