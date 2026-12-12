@@ -1,24 +1,22 @@
 let dcMaterialName = 'สติกเกอร์สีมาตรฐาน (ORACAL/ฟู่ซุ่น)';
-let dcMaterialType = 'standard'; // standard, reflective, hologram
+let dcMaterialType = 'standard';
 let dcLayerName = 'ตัดสีเดียว (1 สี)';
-let dcLayerExtra = 0; // บวกเพิ่มตามความซับซ้อนของสี
+let dcLayerExtra = 0;
 let dcSizeCode = 'M';
 let dcSizeLabel = 'M (10 – 13 ซม.)';
 let dcQty = 1;
 
-// === ตารางราคาอิงตามไซซ์ S - XXL และเกรดสติกเกอร์ ===
 const SIZE_PRICES = {
-  'S':   { standard: 40,  reflective: 50,  hologram: 50 },  // 40.- - 50.-
-  'M':   { standard: 50,  reflective: 60,  hologram: 60 },  // 50.- - 60.- (ขนาดมาตรฐาน)
-  'L':   { standard: 70,  reflective: 80,  hologram: 80 },  // 70.- - 80.-
-  'XL':  { standard: 90,  reflective: 120, hologram: 120 }, // 90.- - 120.-
-  'XXL': { standard: 150, reflective: 180, hologram: 200 }  // 150.- - 180 - 200.-
+  'S':   { standard: 40,  reflective: 50,  hologram: 50 },
+  'M':   { standard: 50,  reflective: 60,  hologram: 60 },
+  'L':   { standard: 70,  reflective: 80,  hologram: 80 },
+  'XL':  { standard: 90,  reflective: 120, hologram: 120 },
+  'XXL': { standard: 150, reflective: 180, hologram: 200 }
 };
 
-// === ตั้งค่าโค้ดส่วนลด ===
 const DC_VALID_CODES = {
-  "FLAWLESS10": 0.10, // ลด 10%
-  "SHXTZ10": 0.10     // ลด 10% (จำกัด 50 สิทธิ์)
+  "FLAWLESS10": 0.10,
+  "SHXTZ10": 0.10
 };
 let dcDiscountRate = 0;
 let dcAppliedCode = "";
@@ -99,7 +97,6 @@ function calculateDcPrice() {
   const basePrice = SIZE_PRICES[dcSizeCode][dcMaterialType] || 50;
   let unitPrice = basePrice + dcLayerExtra;
 
-  // ส่วนลดเมื่อสั่งจำนวนเยอะ (10 ดวงขึ้นไปลด 10%)
   if (dcQty >= 10) {
     unitPrice = Math.floor(unitPrice * 0.9);
   }
@@ -206,3 +203,10 @@ function downloadDcQuotation() {
     '<div class="summary-box"><div class="summary-row"><span>ค่าจัดส่งสินค้า:</span><span>' + shippingText + '</span></div>' +
     '<div class="total-row"><span>ยอดรวมสุทธิ:</span><span>' + totalText + '</span></div></div>' +
     '<div class="footer"><div>* ใบเสนอราคานี้มีอายุ 15 วัน นับจากวันที่ออกเอกสาร<br>* ราคาประเมินเบื้องต้น อาจมีการปรับเปลี่ยนตามความซับซ้อนของไฟล์งานจริง</div>' +
+    '<div style="text-align: right;">ลงชื่อ ................................................. ผู้เสนอราคา<br>( Flawless.Store )</div></div>' +
+    '<script>window.onload = function() { window.print(); };<\/script></body></html>'
+  );
+  printWin.document.close();
+}
+
+window.addEventListener('DOMContentLoaded', calculateDcPrice);
