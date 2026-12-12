@@ -204,9 +204,42 @@ function downloadDcQuotation() {
     '<div class="total-row"><span>ยอดรวมสุทธิ:</span><span>' + totalText + '</span></div></div>' +
     '<div class="footer"><div>* ใบเสนอราคานี้มีอายุ 15 วัน นับจากวันที่ออกเอกสาร<br>* ราคาประเมินเบื้องต้น อาจมีการปรับเปลี่ยนตามความซับซ้อนของไฟล์งานจริง</div>' +
     '<div style="text-align: right;">ลงชื่อ ................................................. ผู้เสนอราคา<br>( Flawless.Store )</div></div>' +
-    '<script>window.onload = function() { window.print(); };<\/script></body></html>'
+        '<script>window.onload = function() { window.print(); };<\/script></body></html>'
+
+
   );
   printWin.document.close();
 }
 
 window.addEventListener('DOMContentLoaded', calculateDcPrice);
+
+// === ระบบโค้ดส่วนลดและใบเสนอราคา (วางต่อท้ายล่างสุด) ===
+const DC_CODES_FIX = {
+  "FLAWLESS10": 0.10,
+  "SHXTZ10": 0.10
+};
+
+function applyDcPromo() {
+  const inputEl = document.getElementById('dcPromoInput');
+  const msgEl = document.getElementById('dcPromoMsg');
+  if (!inputEl || !msgEl) return;
+
+  const code = inputEl.value.trim().toUpperCase();
+  if (DC_CODES_FIX[code]) {
+    dcDiscountRate = DC_CODES_FIX[code];
+    dcAppliedCode = code;
+    msgEl.style.color = "#4ade80";
+    msgEl.textContent = code === "SHXTZ10" 
+      ? "✓ ใช้โค้ด " + code + " สำเร็จ! ลด 10% (จำกัด 50 สิทธิ์แรกเท่านั้น)" 
+      : "✓ ใช้โค้ด " + code + " สำเร็จ! ลด " + (dcDiscountRate * 100) + "%";
+  } else {
+    dcDiscountRate = 0;
+    dcAppliedCode = "";
+    msgEl.style.color = "#f87171";
+    msgEl.textContent = "✕ ไม่พบโค้ดส่วนลดนี้ หรือโค้ดหมดอายุ";
+  }
+  if (typeof calculateDcPrice === 'function') {
+    calculateDcPrice();
+  }
+}
+
