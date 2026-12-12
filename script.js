@@ -295,26 +295,57 @@ function calculatePrice() {
   updateLineLink();
 }
 
+function makeFlawlessSig(str) {
+  let hash = 5381;
+  const secret = str + "_FLAWLESS_VERIFY_2026";
+  for (let i = 0; i < secret.length; i++) {
+    hash = ((hash << 5) + hash) + secret.charCodeAt(i);
+  }
+  return Math.abs(hash).toString(36).toUpperCase();
+}
+
 function getOrderText() {
   const total = document.getElementById('totalPrice').textContent;
   const notes = document.getElementById('orderNotes').value || '-';
   const totalPcs = (getPiecesPerSheet(currentWidth, currentHeight) * currentQty).toLocaleString();
   const promoLine = appliedCodeName ? `• โค้ดส่วนลด: ${appliedCodeName} (ลด ${currentDiscountRate * 100}%)\n` : '';
 
+  const subtotal = currentRate * currentQty;
+  const discountAmt = Math.floor(subtotal * currentDiscountRate);
+  const shippingAmt = currentQty >= 10 ? 0 : 50;
+  const finalAmt = (subtotal - discountAmt) + shippingAmt;
+
+  const payload = [
+    currentShape,
+    currentMaterial,
+    currentLamination,
+    `${currentWidth}x${currentHeight} ซม.`,
+    `${currentQty} แผ่น (${totalPcs} ดวง)`,
+    appliedCodeName || 'NONE',
+    discountAmt,
+    shippingAmt,
+    finalAmt,
+    uploadedImageUrl || ''
+  ].join('|');
+
+  const sig = makeFlawlessSig(payload);
+  const encodedBill = btoa(encodeURIComponent(payload + '|' + sig));
+  const verifyUrl = window.location.origin + window.location.pathname + '?bill=' + encodedBill;
+
   return `สวัสดีครับ สนใจสั่งผลิตสติกเกอร์ Flawless.Store\n` +
          `• รูปทรง: ${currentShape}\n` +
          `• เนื้อวัสดุ: ${currentMaterial}\n` +
-             `• การเคลือบผิว: ${currentLamination}\n` +
-
+         `• การเคลือบผิว: ${currentLamination}\n` +
          `• ขนาด: ${currentWidth} x ${currentHeight} ซม.\n` +
          `• จำนวน: ${currentQty} แผ่น A4 (ประมาณ ${totalPcs} ดวง)\n` +
          `${promoLine}` +
          `• หมายเหตุ: ${notes}\n` +
          `• ยอดประเมิน: ${total}\n` +
-             (uploadedImageUrl ? `• ลิงก์รูปตัวอย่างงาน: ${uploadedImageUrl}\n` : '') +
-
+         (uploadedImageUrl ? `• ลิงก์รูปตัวอย่างงาน: ${uploadedImageUrl}\n` : '') +
+         `🔎 เช็กบิลจริง: ${verifyUrl}\n` +
          `(เดี๋ยวส่งไฟล์รูปงานให้ในแชทนี้ครับ)`;
 }
+
 
 function updateLineLink() {
   const btn = document.getElementById('lineOrderBtn');
@@ -622,3 +653,54 @@ function applyPreviewZoom() {
     label.textContent = Math.round(currentZoom * 100) + '%';
   }
 }
+// === RECEIPT VERIFICATION MODAL ===
+window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  const billParam = params.get('bill');
+  if (!billParam) return;
+
+  const modal = document.createElement('div');
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
+
+  try {
+    const decoded = decodeURIComponent(atob(billParam));
+    const parts = decoded.split('|');
+    if (parts.length !== 11) throw new Error('Invalid format');
+
+    const [shape, mat, lam, sizeStr, qtyStr, code, discountStr, shippingStr, totalStr, imgUrl, sig] = parts;
+    const rawPayload = [shape, mat, lam, sizeStr, qtyStr, code, discountStr, shippingStr, totalStr, imgUrl].join('|');
+    if (sig !== makeFlawlessSig(rawPayload)) throw new Error('Signature mismatch');
+
+    const imgBtnHtml = imgUrl
+      ? `<a href="${imgUrl}" target="_blank" style="display:block;text-align:center;margin-top:12px;padding:10px;border-radius:10px;background:#27272a;color:#4ade80;text-decoration:none;font-size:13px;font-weight:600;border:1px solid #3f3f46;">🖼️ เปิดดูไฟล์รูปตัวอย่างงานต้นฉบับ</a>`
+      : '';
+
+    modal.innerHTML = `<div style="background:#18181b;border:2px solid #4ade80;border-radius:16px;max-width:440px;width:100%;padding:24px;color:#fafafa;font-family:sans-serif;">
+      <div style="color:#4ade80;font-weight:700;font-size:18px;margin-bottom:4px;">✓ บิลของแท้จากระบบ Flawless.Store</div>
+      <div style="font-size:12px;color:#a1a1aa;margin-bottom:16px;">ข้อมูลสเปกและยอดเงินถูกต้อง 100% ไม่มีการแก้ไข</div>
+      <div style="font-size:13px;line-height:1.8;border-top:1px solid #27272a;border-bottom:1px solid #27272a;padding:12px 0;">
+        <div><strong>รูปทรง:</strong> ${shape}</div>
+        <div><strong>เนื้อวัสดุ:</strong> ${mat}</div>
+        <div><strong>การเคลือบผิว:</strong> ${lam}</div>
+        <div><strong>ขนาด:</strong> ${sizeStr}</div>
+        <div><strong>จำนวน:</strong> ${qtyStr}</div>
+        <div><strong>โค้ดส่วนลด (${code}):</strong> <span style="color:#4ade80;">-฿${discountStr}</span></div>
+        <div><strong>ค่าจัดส่ง:</strong> ฿${shippingStr}</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;">
+        <span style="font-size:15px;font-weight:600;">ยอดประเมินสุทธิ:</span>
+        <span style="font-size:24px;font-weight:700;color:#4ade80;">฿${Number(totalStr).toLocaleString()}</span>
+      </div>
+      ${imgBtnHtml}
+      <button onclick="this.parentElement.parentElement.remove()" style="margin-top:14px;width:100%;padding:12px;border-radius:10px;border:none;background:#ffffff;color:#09090b;font-weight:700;cursor:pointer;">ปิดหน้าต่างตรวจสอบ</button>
+    </div>`;
+  } catch (e) {
+    modal.innerHTML = `<div style="background:#18181b;border:2px solid #f87171;border-radius:16px;max-width:400px;width:100%;padding:24px;color:#fafafa;text-align:center;font-family:sans-serif;">
+      <div style="color:#f87171;font-weight:700;font-size:18px;margin-bottom:8px;">⚠️ คำเตือน: ลิงก์บิลถูกแก้ไข!</div>
+      <div style="font-size:13px;color:#a1a1aa;margin-bottom:18px;">รหัสตรวจสอบไม่ตรงกับระบบ อาจมีการแก้ไขยอดเงิน สเปกงาน หรือโค้ดส่วนลดในข้อความ</div>
+      <button onclick="this.parentElement.parentElement.remove()" style="width:100%;padding:12px;border-radius:10px;border:none;background:#f87171;color:#ffffff;font-weight:700;cursor:pointer;">รับทราบ</button>
+    </div>`;
+  }
+  document.body.appendChild(modal);
+});
+
