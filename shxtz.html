@@ -185,3 +185,24 @@
               <input type="text" id="dcPromoInput" placeholder="กรอกโค้ดส่วนลด (เช่น SHXTZ10)" style="flex:1; padding:10px 14px; border-radius:12px; font-family:inherit; font-size:13px; text-transform:uppercase;">
               <button type="button" onclick="applyDcPromo()" class="pill-btn" style="padding:10px 16px; border-radius:12px; font-size:13px; cursor:pointer; white-space:nowrap;">ใช้โค้ด</button>
             </div>
+                      <div style="border-top:1px solid #27272a; padding-top:16px; display:flex; justify-content:space-between; align-items:baseline; margin-bottom:20px;">
+            <span style="font-weight:600; font-size:15px;">ยอดรวมโดยประมาณ</span>
+            <span style="font-size:32px; font-weight:700;" id="dcTotalPrice">฿100</span>
+          </div>
+
+          <a id="dcLineOrderBtn" href="#" target="_blank" class="btn-primary" style="display:block; text-align:center; text-decoration:none; padding:14px; border-radius:12px;">
+            สั่งผลิต & ส่งยอดเข้า LINE →
+          </a>
+
+          <button type="button" onclick="downloadDcQuotation()" class="pill-btn" style="width:100%; margin-top:10px; padding:12px; border-radius:12px; font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
+            📄 ดาวน์โหลดใบเสนอราคา (PDF)
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="shxtz.js"></script>
+</body>
+</html>
+
