@@ -197,9 +197,9 @@ function triggerFile() {
       renderStickerPreview();
     };
     reader.readAsDataURL(file);
-            uploadedImageUrl = '';
+               uploadedImageUrl = '';
     const statusEl = document.getElementById('fileNameDisplay');
-    statusEl.textContent = '⏳ กำลังอัปโหลดไฟล์ต้นฉบับ... (' + file.name + ')';
+    statusEl.innerHTML = '⏳ กำลังอัปโหลด... <strong id="upPct">0%</strong> (' + file.name + ')<div style="width:100%;max-width:220px;height:6px;background:#3f3f46;border-radius:4px;margin:8px auto 0;overflow:hidden;"><div id="upBar" style="width:0%;height:100%;background:#4ade80;transition:width 0.15s;"></div></div>';
 
     const rawReader = new FileReader();
     rawReader.onload = function(evt) {
@@ -207,26 +207,43 @@ function triggerFile() {
       const formData = new FormData();
       formData.append('image', base64Data);
 
-      fetch('https://' + 'api.' + 'imgbb.' + 'com/1/upload?key=' + IMGBB_API_KEY, {
-        method: 'POST',
-        body: formData
-      })
-      .then(res => res.json())
-      .then(data => {
-        if (data && data.data && data.data.url) {
-          uploadedImageUrl = data.data.url;
-          statusEl.textContent = '✓ อัปโหลดไฟล์ต้นฉบับสำเร็จ: ' + file.name;
-          updateLineLink();
-        } else {
-          const errMsg = (data && data.error && data.error.message) ? data.error.message : 'API ปฏิเสธการอัปโหลด';
-          statusEl.textContent = '⚠️ อัปโหลดไม่สำเร็จ: ' + errMsg;
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', 'https://' + 'api.' + 'imgbb.' + 'com/1/upload?key=' + IMGBB_API_KEY, true);
+
+      xhr.upload.onprogress = function(e) {
+        if (e.lengthComputable) {
+          const pct = Math.min(99, Math.round((e.loaded / e.total) * 100));
+          const pctEl = document.getElementById('upPct');
+          const barEl = document.getElementById('upBar');
+          if (pctEl) pctEl.textContent = pct + '%';
+          if (barEl) barEl.style.width = pct + '%';
         }
-      })
-      .catch(err => {
-        statusEl.textContent = '⚠️ เชื่อมต่อเซิร์ฟเวอร์ไม่ได้: ' + err.message;
-      });
+      };
+
+      xhr.onload = function() {
+        try {
+          const data = JSON.parse(xhr.responseText);
+          if (data && data.data && data.data.url) {
+            uploadedImageUrl = data.data.url;
+            statusEl.innerHTML = '<span style="color:#4ade80;">✓ อัปโหลดสำเร็จ 100%:</span> ' + file.name;
+            updateLineLink();
+          } else {
+            const errMsg = (data && data.error && data.error.message) ? data.error.message : 'API ปฏิเสธการอัปโหลด';
+            statusEl.textContent = '⚠️ อัปโหลดไม่สำเร็จ: ' + errMsg;
+          }
+        } catch (err) {
+          statusEl.textContent = '⚠️ ข้อมูลตอบกลับผิดพลาด';
+        }
+      };
+
+      xhr.onerror = function() {
+        statusEl.textContent = '⚠️ เชื่อมต่อเซิร์ฟเวอร์ไม่ได้';
+      };
+
+      xhr.send(formData);
     };
     rawReader.readAsDataURL(file);
+
 
 
 
