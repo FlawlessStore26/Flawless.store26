@@ -1,8 +1,19 @@
 let dcMaterialName = 'สติกเกอร์สีมาตรฐาน (ORACAL/ฟู่ซุ่น)';
-let dcBaseRate = 0.15;
+let dcMaterialType = 'standard'; // standard, reflective, hologram
 let dcLayerName = 'ตัดสีเดียว (1 สี)';
-let dcLayerMultiplier = 1.0;
-let dcQty = 10;
+let dcLayerExtra = 0; // บวกเพิ่มตามความซับซ้อนของสี
+let dcSizeCode = 'M';
+let dcSizeLabel = 'M (10 – 13 ซม.)';
+let dcQty = 1;
+
+// === ตารางราคาอิงตามไซซ์ S - XXL และเกรดสติกเกอร์ ===
+const SIZE_PRICES = {
+  'S':   { standard: 40,  reflective: 50,  hologram: 50 },  // 40.- - 50.-
+  'M':   { standard: 50,  reflective: 60,  hologram: 60 },  // 50.- - 60.- (ขนาดมาตรฐาน)
+  'L':   { standard: 70,  reflective: 80,  hologram: 80 },  // 70.- - 80.-
+  'XL':  { standard: 90,  reflective: 120, hologram: 120 }, // 90.- - 120.-
+  'XXL': { standard: 150, reflective: 180, hologram: 200 }  // 150.- - 180 - 200.-
+};
 
 // === ตั้งค่าโค้ดส่วนลด ===
 const DC_VALID_CODES = {
@@ -34,19 +45,27 @@ function applyDcPromo() {
   calculateDcPrice();
 }
 
-function selectDcMaterial(btn, name, rate) {
+function selectDcMaterial(btn, name, type) {
   document.querySelectorAll('#dcMaterialGroup .pill-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   dcMaterialName = name;
-  dcBaseRate = rate;
+  dcMaterialType = type;
   calculateDcPrice();
 }
 
-function selectDcLayer(btn, name, mult) {
+function selectDcLayer(btn, name, extra) {
   document.querySelectorAll('#dcLayerGroup .pill-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   dcLayerName = name;
-  dcLayerMultiplier = mult;
+  dcLayerExtra = extra;
+  calculateDcPrice();
+}
+
+function selectDcSize(btn, code, label) {
+  document.querySelectorAll('#dcSizeGroup .pill-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  dcSizeCode = code;
+  dcSizeLabel = label;
   calculateDcPrice();
 }
 
@@ -77,16 +96,12 @@ function updateCustomDcQty() {
 }
 
 function calculateDcPrice() {
-  const w = parseFloat(document.getElementById('dcWidth').value) || 1;
-  const h = parseFloat(document.getElementById('dcHeight').value) || 1;
-  const area = w * h;
+  const basePrice = SIZE_PRICES[dcSizeCode][dcMaterialType] || 50;
+  let unitPrice = basePrice + dcLayerExtra;
 
-  let unitPrice = Math.max(4, Math.ceil(area * dcBaseRate * dcLayerMultiplier));
-
-  if (dcQty >= 100) {
-    unitPrice = Math.max(3, Math.floor(unitPrice * 0.8));
-  } else if (dcQty >= 50) {
-    unitPrice = Math.max(3, Math.floor(unitPrice * 0.9));
+  // ส่วนลดเมื่อสั่งจำนวนเยอะ (10 ดวงขึ้นไปลด 10%)
+  if (dcQty >= 10) {
+    unitPrice = Math.floor(unitPrice * 0.9);
   }
 
   const subtotal = unitPrice * dcQty;
@@ -95,19 +110,19 @@ function calculateDcPrice() {
   const shipping = afterDiscount >= 500 ? 0 : 50;
   const finalTotal = afterDiscount + shipping;
 
-  document.getElementById('dcSizeDisplay').textContent = w + ' x ' + h + ' ซม.';
+  document.getElementById('dcSizeDisplay').textContent = dcSizeLabel;
   document.getElementById('dcQtyDisplay').textContent = dcQty + ' ดวง';
   document.getElementById('sumDcMat').textContent = dcMaterialName;
   document.getElementById('sumDcLayer').textContent = dcLayerName;
-  document.getElementById('sumDcSpec').textContent = w + ' x ' + h + ' ซม. · ' + dcQty + ' ดวง';
+  document.getElementById('sumDcSpec').textContent = dcSizeLabel + ' · ' + dcQty + ' ดวง';
   document.getElementById('sumDcUnitPrice').textContent = '฿' + unitPrice + ' / ดวง';
   document.getElementById('sumDcShipping').textContent = shipping === 0 ? 'ส่งฟรี! (฿0)' : '+ ฿' + shipping;
   document.getElementById('dcTotalPrice').textContent = '฿' + finalTotal.toLocaleString();
 
-  updateDcLineLink(w, h, unitPrice, finalTotal);
+  updateDcLineLink(unitPrice, finalTotal);
 }
 
-function updateDcLineLink(w, h, unitPrice, finalTotal) {
+function updateDcLineLink(unitPrice, finalTotal) {
   const btn = document.getElementById('dcLineOrderBtn');
   if (!btn) return;
   const notes = document.getElementById('dcOrderNotes').value || '-';
@@ -117,8 +132,8 @@ function updateDcLineLink(w, h, unitPrice, finalTotal) {
   const msg = 'สวัสดีครับ สนใจสั่งผลิตสติกเกอร์ดวง / งานตัดประกอบ\n' +
               '• เกรดสติกเกอร์: ' + dcMaterialName + '\n' +
               '• รูปแบบงาน: ' + dcLayerName + '\n' +
-              '• ขนาด: ' + w + ' x ' + h + ' ซม.\n' +
-              '• จำนวน: ' + dcQty + ' ดวง (เฉลี่ย ฿' + unitPrice + '/ดวง)\n' +
+              '• ขนาด: ' + dcSizeLabel + '\n' +
+              '• จำนวน: ' + dcQty + ' ดวง (ราคา ฿' + unitPrice + '/ดวง)\n' +
               promoLine +
               '• รายละเอียดสี/หมายเหตุ: ' + notes + '\n' +
               '• ยอดประเมิน: ฿' + finalTotal.toLocaleString();
@@ -148,8 +163,6 @@ function toggleThemeDiecut() {
 }
 
 function downloadDcQuotation() {
-  const w = parseFloat(document.getElementById('dcWidth').value) || 1;
-  const h = parseFloat(document.getElementById('dcHeight').value) || 1;
   const notes = document.getElementById('dcOrderNotes').value || '-';
   const unitPriceText = document.getElementById('sumDcUnitPrice').textContent;
   const shippingText = document.getElementById('sumDcShipping').textContent;
@@ -189,14 +202,7 @@ function downloadDcQuotation() {
     '<div class="doc-meta">เลขที่เอกสาร: <strong>' + docNo + '</strong><br>วันที่ออกเอกสาร: ' + dateStr + '</div></div></div>' +
     '<table><thead><tr><th style="width: 50%;">รายการสินค้า / รายละเอียดสเปก</th><th class="text-right">ขนาด</th><th class="text-right">จำนวน</th><th class="text-right">ราคา/หน่วย</th></tr></thead>' +
     '<tbody><tr><td><strong>สติกเกอร์ดวง / งานตัดประกอบ</strong><br>• เกรดวัสดุ: ' + dcMaterialName + '<br>• รูปแบบงาน: ' + dcLayerName + '<br>• หมายเหตุ: ' + notes + promoText + '</td>' +
-    '<td class="text-right">' + w + ' x ' + h + ' ซม.</td><td class="text-right">' + dcQty.toLocaleString() + ' ดวง</td><td class="text-right">' + unitPriceText + '</td></tr></tbody></table>' +
+    '<td class="text-right">' + dcSizeLabel + '</td><td class="text-right">' + dcQty.toLocaleString() + ' ดวง</td><td class="text-right">' + unitPriceText + '</td></tr></tbody></table>' +
     '<div class="summary-box"><div class="summary-row"><span>ค่าจัดส่งสินค้า:</span><span>' + shippingText + '</span></div>' +
     '<div class="total-row"><span>ยอดรวมสุทธิ:</span><span>' + totalText + '</span></div></div>' +
     '<div class="footer"><div>* ใบเสนอราคานี้มีอายุ 15 วัน นับจากวันที่ออกเอกสาร<br>* ราคาประเมินเบื้องต้น อาจมีการปรับเปลี่ยนตามความซับซ้อนของไฟล์งานจริง</div>' +
-    '<div style="text-align: right;">ลงชื่อ ................................................. ผู้เสนอราคา<br>( Flawless.Store )</div></div>' +
-    '<script>window.onload = function() { window.print(); };<\/script></body></html>'
-  );
-  printWin.document.close();
-}
-
-window.addEventListener('DOMContentLoaded', calculateDcPrice);
