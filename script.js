@@ -197,35 +197,53 @@ function triggerFile() {
       renderStickerPreview();
     };
     reader.readAsDataURL(file);
-        uploadedImageUrl = '';
+         uploadedImageUrl = '';
     const statusEl = document.getElementById('fileNameDisplay');
     statusEl.textContent = '⏳ กำลังอัปโหลดรูปภาพ... (' + file.name + ')';
 
     const tempReader = new FileReader();
     tempReader.onload = function(evt) {
-      const base64Data = evt.target.result.split(',')[1];
-      const formData = new FormData();
-      formData.append('image', base64Data);
-
-      fetch('https://' + 'api.' + 'imgbb.' + 'com/1/upload?key=' + IMGBB_API_KEY, {
-        method: 'POST',
-        body: formData
-      })
-      .then(res => res.json())
-      .then(data => {
-        if (data && data.data && data.data.url) {
-          uploadedImageUrl = data.data.url;
-          statusEl.textContent = '✓ อัปโหลดรูปสำเร็จ: ' + file.name;
-          updateLineLink();
-        } else {
-          statusEl.textContent = 'ไฟล์ที่เลือก: ' + file.name + ' (อัปโหลดลิงก์ไม่สำเร็จ)';
+      const tempImg = new Image();
+      tempImg.onload = function() {
+        const canvas = document.createElement('canvas');
+        const maxW = 1200;
+        let w = tempImg.width;
+        let h = tempImg.height;
+        if (w > maxW) {
+          h = Math.round((h * maxW) / w);
+          w = maxW;
         }
-      })
-      .catch(() => {
-        statusEl.textContent = 'ไฟล์ที่เลือก: ' + file.name;
-      });
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(tempImg, 0, 0, w, h);
+
+        const base64Data = canvas.toDataURL('image/png').split(',')[1];
+        const formData = new FormData();
+        formData.append('image', base64Data);
+
+        fetch('https://' + 'api.' + 'imgbb.' + 'com/1/upload?key=' + IMGBB_API_KEY, {
+          method: 'POST',
+          body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.data && data.data.url) {
+            uploadedImageUrl = data.data.url;
+            statusEl.textContent = '✓ อัปโหลดรูปสำเร็จ: ' + file.name;
+            updateLineLink();
+          } else {
+            statusEl.textContent = 'ไฟล์ที่เลือก: ' + file.name;
+          }
+        })
+        .catch(() => {
+          statusEl.textContent = 'ไฟล์ที่เลือก: ' + file.name;
+        });
+      };
+      tempImg.src = evt.target.result;
     };
     tempReader.readAsDataURL(file);
+
 
 
   };
