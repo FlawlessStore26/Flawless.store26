@@ -153,9 +153,26 @@ function downloadDcQuotation() {
   const unitPriceText = document.getElementById('sumDcUnitPrice').textContent;
   const shippingText = document.getElementById('sumDcShipping').textContent;
   const totalText = document.getElementById('dcTotalPrice').textContent;
-  const promoText = dcAppliedCode ? ' (โค้ด ' + dcAppliedCode + ')' : '';
+  const promoText = dcAppliedCode ? ' (ใช้โค้ด ' + dcAppliedCode + ' ลด 10%)' : '';
   const today = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
   const docNo = 'QT-' + Math.floor(100000 + Math.random() * 900000);
+  const logoUrl = window.location.origin + '/logo.png.png';
+
+  const printWin = window.open('', '_blank', 'width=800,height=900');
+  printWin.document.write('<!doctype html><html lang="th"><head><meta charset="utf-8"><title>ใบเสนอราคา ' + docNo + '</title>');
+  printWin.document.write('<style>body{font-family:sans-serif;color:#18181b;padding:40px;line-height:1.6}.header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #18181b;padding-bottom:20px;margin-bottom:25px}.brand{display:flex;align-items:center;gap:14px}.brand img{width:48px;height:48px;border-radius:8px;object-fit:cover}table{width:100%;border-collapse:collapse;margin:20px 0}th{background:#f4f4f5;padding:12px;border-bottom:2px solid #e4e4e7;text-align:left;font-size:14px}td{padding:14px 12px;border-bottom:1px solid #e4e4e7;text-align:left;font-size:14px;vertical-align:top}.r{text-align:right}.summary{width:280px;margin-left:auto;margin-top:20px}.row{display:flex;justify-content:space-between;padding:6px 0;font-size:14px}.total{display:flex;justify-content:space-between;padding:12px 0;border-top:2px solid #18181b;font-size:18px;font-weight:700;margin-top:6px}.note{margin-top:40px;padding-top:16px;border-top:1px solid #e4e4e7;font-size:12px;color:#71717a}</style></head><body>');
+  printWin.document.write('<div class="header"><div class="brand"><img src="' + logoUrl + '" alt="Logo"><div><h1 style="margin:0;font-size:22px;">Flawless.Store</h1><div style="font-size:13px;color:#52525b;">บริการผลิตสติกเกอร์คุณภาพสูง · LINE: @686bbdxs</div></div></div><div class="r"><h2 style="margin:0;font-size:20px;">ใบเสนอราคา (Quotation)</h2><div style="font-size:13px;color:#52525b;">เลขที่: ' + docNo + '<br>วันที่ออกเอกสาร: ' + today + '</div></div></div>');
+  printWin.document.write('<table><thead><tr><th style="width:52%;">รายการสินค้า / รายละเอียดสเปก</th><th class="r">ราคา/ดวง</th><th class="r">จำนวน</th><th class="r">รวมเงิน</th></tr></thead>');
+  printWin.document.write('<tbody><tr><td><strong>สติกเกอร์ดวง / งานตัดประกอบ</strong><br>• เกรดวัสดุ: ' + dcMaterialName + '<br>• รูปแบบงาน: ' + dcLayerName + '<br>• ขนาดชิ้นงาน: ' + dcSizeLabel + '<br>• หมายเหตุ: ' + notes + promoText + '</td><td class="r">' + unitPriceText + '</td><td class="r">' + dcQty + ' ดวง</td><td class="r"><strong>' + totalText + '</strong></td></tr></tbody></table>');
+  printWin.document.write('<div class="summary"><div class="row"><span>ค่าจัดส่งพัสดุ:</span><span>' + shippingText + '</span></div><div class="total"><span>ยอดรวมสุทธิ:</span><span>' + totalText + '</span></div></div>');
+  printWin.document.write('<div class="note"><strong>หมายเหตุ:</strong><br>1. เอกสารฉบับนี้เป็นใบเสนอราคาประเมินเบื้องต้นจากระบบออนไลน์ของ Flawless.Store<br>2. หากต้องการยืนยันการสั่งผลิต กรุณาส่งไฟล์งานและใบเสนอราคานี้ที่ LINE Official: <strong>@686bbdxs</strong></div>');
+  printWin.document.write('</body></html>');
+  printWin.document.close();
+  setTimeout(function() { printWin.print(); }, 400);
+}
+
+window.addEventListener('DOMContentLoaded', calculateDcPrice);
+
 
   const printWin = window.open('', '_blank', 'width=800,height=900');
   printWin.document.write('<!doctype html><html lang="th"><head><meta charset="utf-8"><title>ใบเสนอราคา ' + docNo + '</title>');
