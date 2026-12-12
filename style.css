@@ -365,5 +365,18 @@ body:not(.dark-mode) .gallery-desc {
     flex-shrink: 0 !important;
   }
 }
+/* แก้ปัญหาช่องกรอกข้อความในโหมดมืดให้พื้นหลังสีเข้ม ตัวหนังสือสีขาวอ่านง่าย */
+body.dark-mode textarea,
+body.dark-mode input[type="text"],
+body.dark-mode input[type="number"] {
+  background-color: #27272a !important;
+  color: #ffffff !important;
+  border: 1px solid #3f3f46 !important;
+}
+
+body.dark-mode textarea::placeholder,
+body.dark-mode input::placeholder {
+  color: #a1a1aa !important;
+}
 
 
