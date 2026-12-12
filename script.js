@@ -6,6 +6,8 @@ let currentWidth = 5;
 let currentHeight = 5;
 let isCustomSize = false;
 let currentQty = 3;
+const IMGBB_API_KEY = 'd983087883a6b3383ae86bad6a205972';
+let uploadedImageUrl = '';
 
 // === ตั้งค่าโค้ดส่วนลด (เพิ่มชื่อโค้ดอินฟลูฯ ตรงนี้ได้เลย) ===
 const VALID_CODES = {
