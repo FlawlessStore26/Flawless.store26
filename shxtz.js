@@ -130,10 +130,10 @@ function updateDcLineLink(unitPrice, finalTotal) {
   const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 
   if (isMobile) {
-    btn.href = 'https://line.me' + lineId + '/?' + text;
+        btn.href = 'https://' + 'line.me/R/oaMessage/' + lineId + '/?' + text;
     btn.onclick = null;
   } else {
-    btn.href = 'https://line.me' + lineId;
+        btn.href = 'https://' + 'line.me/R/ti/p/' + lineId;
     btn.onclick = function() {
       navigator.clipboard.writeText(msg);
       alert('คัดลอกรายละเอียดออเดอร์เรียบร้อยแล้ว! กดวาง (Ctrl+V) ในแชท LINE ได้เลยครับ');
