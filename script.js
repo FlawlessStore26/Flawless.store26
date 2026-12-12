@@ -129,6 +129,41 @@ function updateCustomQty() {
   calculatePrice();
 }
 
+let originalUploadedSrc = null;
+
+function renderStickerPreview() {
+  if (!originalUploadedSrc) return;
+  const img = document.getElementById('previewImg');
+  const isDieCut = currentShape.includes('Die-cut');
+
+  if (!isDieCut) {
+    img.src = originalUploadedSrc;
+    return;
+  }
+
+  const tempImg = new Image();
+  tempImg.onload = function() {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = tempImg.width;
+    canvas.height = tempImg.height;
+    ctx.drawImage(tempImg, 0, 0);
+
+    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const data = imgData.data;
+
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i] > 240 && data[i + 1] > 240 && data[i + 2] > 240) {
+        data[i + 3] = 0;
+      }
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+    img.src = canvas.toDataURL('image/png');
+  };
+  tempImg.src = originalUploadedSrc;
+}
+
 function triggerFile() {
   const fileSelector = document.createElement('input');
   fileSelector.type = 'file';
@@ -139,22 +174,22 @@ function triggerFile() {
     document.getElementById('fileNameDisplay').textContent = 'ไฟล์ที่เลือก: ' + file.name;
     const reader = new FileReader();
     reader.onload = function(ev) {
+      originalUploadedSrc = ev.target.result;
       const img = document.getElementById('previewImg');
-      img.src = ev.target.result;
       img.style.display = 'block';
       document.getElementById('placeholderText').style.display = 'none';
-        
-            document.getElementById('mockupBox').classList.add('has-image');
+      
+      document.getElementById('mockupBox').classList.add('has-image');
       if (currentShape.includes('Die-cut')) {
         document.getElementById('mockupBox').classList.add('is-diecut');
       }
-
-
+      renderStickerPreview();
     };
     reader.readAsDataURL(file);
   };
   fileSelector.click();
 }
+
 
 function getPiecesPerSheet(w, h) {
   if (!isCustomSize && w === h) {
