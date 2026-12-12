@@ -1,5 +1,6 @@
 let currentShape = 'ไดคัทตามทรง (Die-cut)';
 let currentMaterial = 'PP ด้าน/เงา (กันน้ำ 100%)';
+let currentLamination = 'เคลือบเงา (Gloss)';
 let currentRate = 45;
 let currentWidth = 5;
 let currentHeight = 5;
@@ -57,6 +58,14 @@ function selectMaterial(btn, matName, rate) {
   currentMaterial = matName;
   currentRate = rate;
   calculatePrice();
+}
+function selectLamination(btn, lamName) {
+  document.querySelectorAll('#laminationGroup .pill-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentLamination = lamName;
+  const lamEl = document.getElementById('summaryLam');
+  if (lamEl) lamEl.textContent = lamName;
+  updateLineLink();
 }
 
 function setSize(btn, size) {
@@ -243,6 +252,8 @@ function getOrderText() {
   return `สวัสดีครับ สนใจสั่งผลิตสติกเกอร์ Flawless.Store\n` +
          `• รูปทรง: ${currentShape}\n` +
          `• เนื้อวัสดุ: ${currentMaterial}\n` +
+             `• การเคลือบผิว: ${currentLamination}\n` +
+
          `• ขนาด: ${currentWidth} x ${currentHeight} ซม.\n` +
          `• จำนวน: ${currentQty} แผ่น A4 (ประมาณ ${totalPcs} ดวง)\n` +
          `${promoLine}` +
