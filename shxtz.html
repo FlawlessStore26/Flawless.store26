@@ -1,208 +1,185 @@
-<!doctype html>
-<html lang="th" data-theme="dark">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Flawless.Store — สั่งผลิตสติกเกอร์ดวง & งานตัดประกอบ</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="icon" type="image/png" href="logo.png.png">
-  <style>
-    body.dark-theme {
-      background-color: #09090b !important;
-      color: #fafafa !important;
+  <script>
+    let dcMaterialName = 'สติกเกอร์สีมาตรฐาน (ORACAL/ฟู่ซุ่น)';
+    let dcMaterialType = 'standard';
+    let dcLayerName = 'ตัดสีเดียว (1 สี)';
+    let dcLayerExtra = 0;
+    let dcSizeCode = 'M';
+    let dcSizeLabel = 'M (10 – 13 ซม.)';
+    let dcQty = 1;
+    let dcDiscountRate = 0;
+    let dcAppliedCode = "";
+
+    const SIZE_PRICES = {
+      'S':   { standard: 40,  reflective: 50,  hologram: 50 },
+      'M':   { standard: 50,  reflective: 60,  hologram: 60 },
+      'L':   { standard: 70,  reflective: 80,  hologram: 80 },
+      'XL':  { standard: 90,  reflective: 120, hologram: 120 },
+      'XXL': { standard: 150, reflective: 180, hologram: 200 }
+    };
+
+    const DC_VALID_CODES = {
+      "FLAWLESS10": 0.10,
+      "SHXTZ10": 0.10
+    };
+
+    function applyDcPromo() {
+      const inputEl = document.getElementById('dcPromoInput');
+      const msgEl = document.getElementById('dcPromoMsg');
+      if (!inputEl || !msgEl) return;
+
+      const code = inputEl.value.trim().toUpperCase();
+      if (DC_VALID_CODES[code]) {
+        dcDiscountRate = DC_VALID_CODES[code];
+        dcAppliedCode = code;
+        msgEl.style.color = "#4ade80";
+        msgEl.textContent = code === "SHXTZ10" 
+          ? "✓ ใช้โค้ด " + code + " สำเร็จ! ลด 10% (จำกัด 50 สิทธิ์แรกเท่านั้น)" 
+          : "✓ ใช้โค้ด " + code + " สำเร็จ! ลด " + (dcDiscountRate * 100) + "%";
+      } else {
+        dcDiscountRate = 0;
+        dcAppliedCode = "";
+        msgEl.style.color = "#f87171";
+        msgEl.textContent = "✕ ไม่พบโค้ดส่วนลดนี้ หรือโค้ดหมดอายุ";
+      }
+      calculateDcPrice();
     }
-    body.dark-theme .navbar {
-      background-color: #09090b !important;
-      border-bottom: 1px solid #27272a !important;
+
+    function selectDcMaterial(btn, name, type) {
+      document.querySelectorAll('#dcMaterialGroup .pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      dcMaterialName = name;
+      dcMaterialType = type;
+      calculateDcPrice();
     }
-    body.dark-theme .card {
-      background-color: #18181b !important;
-      border: 1px solid #27272a !important;
-      color: #fafafa !important;
+
+    function selectDcLayer(btn, name, extra) {
+      document.querySelectorAll('#dcLayerGroup .pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      dcLayerName = name;
+      dcLayerExtra = extra;
+      calculateDcPrice();
     }
-    body.dark-theme .pill-btn {
-      background-color: #27272a !important;
-      color: #e4e4e7 !important;
-      border: 1px solid #3f3f46 !important;
+
+    function selectDcSize(btn, code, label) {
+      document.querySelectorAll('#dcSizeGroup .pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      dcSizeCode = code;
+      dcSizeLabel = label;
+      calculateDcPrice();
     }
-    body.dark-theme .pill-btn.active {
-      background-color: #ffffff !important;
-      color: #09090b !important;
-      border-color: #ffffff !important;
-      font-weight: 600;
+
+    function setDcQty(btn, qty) {
+      btn.parentElement.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      dcQty = qty;
+      const box = document.getElementById('customDcQtyBox');
+      if (box) box.style.display = 'none';
+      calculateDcPrice();
     }
-    body.dark-theme input[type="number"],
-    body.dark-theme input[type="text"],
-    body.dark-theme textarea {
-      background-color: #27272a !important;
-      color: #ffffff !important;
-      border: 1px solid #3f3f46 !important;
+
+    function openCustomDcQty(btn) {
+      btn.parentElement.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const box = document.getElementById('customDcQtyBox');
+      if (box) {
+        box.style.display = 'flex';
+        document.getElementById('customDcQtyInput').focus();
+      }
+      updateCustomDcQty();
     }
-    body.dark-theme #dcLineOrderBtn {
-      background-color: #ffffff !important;
-      color: #09090b !important;
-      font-weight: 700;
+
+    function updateCustomDcQty() {
+      const val = parseInt(document.getElementById('customDcQtyInput').value);
+      dcQty = (isNaN(val) || val < 1) ? 1 : val;
+      calculateDcPrice();
     }
-    body.dark-theme #dcLineOrderBtn:hover {
-      background-color: #e4e4e7 !important;
+
+    function calculateDcPrice() {
+      const basePrice = SIZE_PRICES[dcSizeCode][dcMaterialType] || 50;
+      let unitPrice = basePrice + dcLayerExtra;
+      if (dcQty >= 10) unitPrice = Math.floor(unitPrice * 0.9);
+
+      const subtotal = unitPrice * dcQty;
+      const discountAmount = Math.floor(subtotal * dcDiscountRate);
+      const afterDiscount = subtotal - discountAmount;
+      const shipping = afterDiscount >= 500 ? 0 : 50;
+      const finalTotal = afterDiscount + shipping;
+
+      document.getElementById('dcSizeDisplay').textContent = dcSizeLabel;
+      document.getElementById('dcQtyDisplay').textContent = dcQty + ' ดวง';
+      document.getElementById('sumDcMat').textContent = dcMaterialName;
+      document.getElementById('sumDcLayer').textContent = dcLayerName;
+      document.getElementById('sumDcSpec').textContent = dcSizeLabel + ' · ' + dcQty + ' ดวง';
+      document.getElementById('sumDcUnitPrice').textContent = '฿' + unitPrice + ' / ดวง';
+      document.getElementById('sumDcShipping').textContent = shipping === 0 ? 'ส่งฟรี! (฿0)' : '+ ฿' + shipping;
+      document.getElementById('dcTotalPrice').textContent = '฿' + finalTotal.toLocaleString();
+
+      updateDcLineLink(unitPrice, finalTotal);
     }
-  </style>
-</head>
-<body class="dark-theme dark-mode">
-  <header class="navbar">
-    <div class="brand">
-      <img src="logo.png.png" alt="Flawless.Store" style="height: 32px; width: 32px; border-radius: 6px; object-fit: cover;">
-      <span>Flawless.Store</span>
-    </div>
-    <div style="display:flex; gap:8px; align-items:center;">
-      <a href="index.html" class="pill-btn" style="padding:8px 16px; font-size:12px; text-decoration:none;">สั่งทำสติกเกอร์ (แผ่น)</a>
-      <button type="button" class="pill-btn active" style="padding:8px 16px; font-size:12px;">สั่งสติกเกอร์ดวง / ประกอบ</button>
-      <a href="store.html" class="pill-btn" style="padding:8px 16px; font-size:12px; text-decoration:none;">🛒 Store</a>
-      <button type="button" class="pill-btn" id="themeToggleBtn" onclick="toggleThemeDiecut()" style="padding:8px 14px; font-size:12px;">☀️ โหมดสว่าง</button>
-    </div>
-  </header>
 
-  <main class="container">
-    <div class="page-header">
-      <h1>สั่งทำสติกเกอร์ดวง / งานตัดประกอบ</h1>
-      <p>เลือกเกรดสติกเกอร์ รูปแบบงาน ขนาด (S – XXL) และจำนวนดวง พร้อมคำนวณราคาทันที</p>
-    </div>
+    function updateDcLineLink(unitPrice, finalTotal) {
+      const btn = document.getElementById('dcLineOrderBtn');
+      if (!btn) return;
+      const notes = document.getElementById('dcOrderNotes').value || '-';
+      const lineId = '@686bbdxs';
+      const promoLine = dcAppliedCode ? '• โค้ดส่วนลด: ' + dcAppliedCode + ' (ลด ' + (dcDiscountRate * 100) + '%)\n' : '';
 
-    <div class="app-grid">
-      <div>
-        <!-- 1. เกรดสติกเกอร์และรูปแบบงาน -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">1. เกรดสติกเกอร์และจำนวนสีที่ซ้อน</div>
-            <div class="card-subtitle">เลือกวัสดุและรูปแบบงานตัดประกอบ</div>
-          </div>
-          
-          <span class="form-label">เกรดสติกเกอร์ (Material)</span>
-          <div class="pill-group" id="dcMaterialGroup">
-            <button type="button" class="pill-btn active" onclick="selectDcMaterial(this, 'สติกเกอร์สีมาตรฐาน (ORACAL/ฟู่ซุ่น)', 'standard')">สีมาตรฐาน</button>
-            <button type="button" class="pill-btn" onclick="selectDcMaterial(this, 'สติกเกอร์สะท้อนแสง (3M / เกรดพรีเมียม)', 'reflective')">สะท้อนแสง</button>
-            <button type="button" class="pill-btn" onclick="selectDcMaterial(this, 'สติกเกอร์โฮโลแกรม / โครเมียม', 'hologram')">โฮโลแกรม / โครเมียม</button>
-          </div>
+      const msg = 'สวัสดีครับ สนใจสั่งผลิตสติกเกอร์ดวง / งานตัดประกอบ\n' +
+                  '• เกรดสติกเกอร์: ' + dcMaterialName + '\n' +
+                  '• รูปแบบงาน: ' + dcLayerName + '\n' +
+                  '• ขนาด: ' + dcSizeLabel + '\n' +
+                  '• จำนวน: ' + dcQty + ' ดวง (ราคา ฿' + unitPrice + '/ดวง)\n' +
+                  promoLine +
+                  '• รายละเอียดสี/หมายเหตุ: ' + notes + '\n' +
+                  '• ยอดประเมิน: ฿' + finalTotal.toLocaleString();
 
-          <span class="form-label">รูปแบบงาน / จำนวนสีที่ซ้อน (Layer)</span>
-          <div class="pill-group" id="dcLayerGroup">
-            <button type="button" class="pill-btn active" onclick="selectDcLayer(this, 'ตัดสีเดียว (1 สี)', 0)">1 สี (ปกติ)</button>
-            <button type="button" class="pill-btn" onclick="selectDcLayer(this, 'ตัดประกอบซ้อน 2 สี', 0)">ประกอบ 2 สี</button>
-            <button type="button" class="pill-btn" onclick="selectDcLayer(this, 'ตัดประกอบซ้อน 3 สี', 10)">ประกอบ 3 สี (+10.-)</button>
-            <button type="button" class="pill-btn" onclick="selectDcLayer(this, 'ตัดประกอบซ้อน 4 สีขึ้นไป', 20)">ประกอบ 4 สี+ (+20.-)</button>
-          </div>
-        </div>
+      const text = encodeURIComponent(msg);
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 
-        <!-- 2. เลือกขนาด S - XXL และจำนวนดวง -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">2. ขนาดชิ้นงานและจำนวนดวง</div>
-            <div class="card-subtitle">เลือกไซซ์ตามตาราง (S – XXL) และระบุจำนวนดวงที่ต้องการ</div>
-          </div>
+      if (isMobile) {
+        btn.href = 'https://' + 'line.me/R/oaMessage/' + lineId + '/?' + text;
+        btn.onclick = null;
+      } else {
+        btn.href = 'https://' + 'line.me/R/ti/p/' + lineId;
+        btn.onclick = function() {
+          navigator.clipboard.writeText(msg);
+          alert('คัดลอกรายละเอียดออเดอร์เรียบร้อยแล้ว! กดวาง (Ctrl+V) ในแชท LINE ได้เลยครับ');
+        };
+      }
+    }
 
-          <div class="stepper-block">
-            <div class="stepper-top">
-              <div>
-                <span class="form-label" style="margin:0;">ขนาดชิ้นงาน (Size)</span>
-                <span style="font-size:12px;color:#a1a1aa;">ไซซ์ M (10 – 13 ซม.) คือขนาดมาตรฐานยอดนิยม</span>
-              </div>
-              <span class="stepper-value" id="dcSizeDisplay">M (10 – 13 ซม.)</span>
-            </div>
-            <div class="pill-group" id="dcSizeGroup" style="margin-top:10px;">
-              <button type="button" class="pill-btn" onclick="selectDcSize(this, 'S', 'S (8 – 10 ซม.)')">S (8–10 ซม.)</button>
-              <button type="button" class="pill-btn active" onclick="selectDcSize(this, 'M', 'M (10 – 13 ซม.)')">M (10–13 ซม.) ★</button>
-              <button type="button" class="pill-btn" onclick="selectDcSize(this, 'L', 'L (13 – 16 ซม.)')">L (13–16 ซม.)</button>
-              <button type="button" class="pill-btn" onclick="selectDcSize(this, 'XL', 'XL (16 – 20 ซม.)')">XL (16–20 ซม.)</button>
-              <button type="button" class="pill-btn" onclick="selectDcSize(this, 'XXL', 'XXL (20 – 30 ซม.)')">XXL (20–30 ซม.)</button>
-            </div>
-          </div>
+    function toggleThemeDiecut() {
+      document.body.classList.toggle('dark-theme');
+      document.body.classList.toggle('dark-mode');
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) {
+        btn.textContent = document.body.classList.contains('dark-theme') ? '☀️ โหมดสว่าง' : '🌙 โหมดมืด';
+      }
+    }
 
-          <div class="stepper-block" style="border:0;margin:0;padding:0;">
-            <div class="stepper-top">
-              <div>
-                <span class="form-label" style="margin:0;">จำนวนสั่งผลิต (ดวง)</span>
-                <span style="font-size:12px;color:#a1a1aa;">สั่งได้ตั้งแต่ 1 ดวง · ค่าส่ง 50.- (สั่งครบ 500.- ส่งฟรี!)</span>
-              </div>
-              <span class="stepper-value" id="dcQtyDisplay">1 ดวง</span>
-            </div>
-            <div class="pill-group" style="margin-top:10px;">
-              <button type="button" class="pill-btn active" onclick="setDcQty(this, 1)">1 ดวง</button>
-              <button type="button" class="pill-btn" onclick="setDcQty(this, 3)">3 ดวง</button>
-              <button type="button" class="pill-btn" onclick="setDcQty(this, 5)">5 ดวง</button>
-              <button type="button" class="pill-btn" onclick="setDcQty(this, 10)">10 ดวง</button>
-              <button type="button" class="pill-btn" onclick="openCustomDcQty(this)">กำหนดเอง</button>
-            </div>
-            <div id="customDcQtyBox" style="display:none; margin-top:10px; gap:10px; align-items:center;">
-              <input type="number" id="customDcQtyInput" value="1" min="1" max="9999" oninput="updateCustomDcQty()" style="width:110px; padding:10px 14px; border-radius:12px; font-family:inherit; font-size:14px; text-align:center;">
-              <span style="font-size:13px; color:#a1a1aa;">ดวง</span>
-            </div>
-          </div>
-        </div>
+    function downloadDcQuotation() {
+      const notes = document.getElementById('dcOrderNotes').value || '-';
+      const unitPriceText = document.getElementById('sumDcUnitPrice').textContent;
+      const shippingText = document.getElementById('sumDcShipping').textContent;
+      const totalText = document.getElementById('dcTotalPrice').textContent;
+      const promoText = dcAppliedCode ? ' (ใช้โค้ด ' + dcAppliedCode + ' ลด ' + (dcDiscountRate * 100) + '%)' : '';
+      const today = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+      const docNo = 'QT-' + Math.floor(100000 + Math.random() * 900000);
 
-        <!-- 3. หมายเหตุ -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">3. รายละเอียดสี & หมายเหตุ</div>
-            <div class="card-subtitle">ระบุสีที่ต้องการประกอบ ขนาดจริงที่ต้องการ หรือข้อมูลเพิ่มเติม</div>
-          </div>
-          <textarea id="dcOrderNotes" class="textarea-field" rows="3" oninput="calculateDcPrice()" placeholder="เช่น ขนาดกว้าง 12 ซม. พื้นหลังสีดำ ตัวหนังสือสีสะท้อนแสงเหลือง, หรือแนบชื่อเฟซ/เบอร์โทรติดต่อกลับ..."></textarea>
-        </div>
-      </div>
+      const printWin = window.open('', '_blank', 'width=800,height=900');
+      printWin.document.write(
+        '<!doctype html><html lang="th"><head><meta charset="utf-8"><title>ใบเสนอราคา - ' + docNo + '</title>' +
+        '<style>body{font-family:sans-serif;color:#18181b;padding:40px;line-height:1.6}.header{display:flex;justify-content:space-between;border-bottom:2px solid #18181b;padding-bottom:20px;margin-bottom:25px}table{width:100%;border-collapse:collapse;margin:25px 0}th{background:#f4f4f5;text-align:left;padding:12px;border-bottom:2px solid #e4e4e7}td{padding:14px 12px;border-bottom:1px solid #e4e4e7}.text-right{text-align:right}.summary-box{width:300px;margin-left:auto}.total-row{display:flex;justify-content:space-between;padding:12px 0;border-top:2px solid #18181b;font-size:18px;font-weight:700}</style></head><body>' +
+        '<div class="header"><div><h1 style="margin:0">Flawless.Store</h1><div>บริการออกแบบและผลิตสติกเกอร์ครบวงจร · LINE: @686bbdxs</div></div><div class="text-right"><h2 style="margin:0">ใบเสนอราคา</h2><div>เลขที่: ' + docNo + '<br>วันที่: ' + today + '</div></div></div>' +
+        '<table><thead><tr><th>รายการ</th><th class="text-right">ขนาด</th><th class="text-right">จำนวน</th><th class="text-right">ราคา/ดวง</th></tr></thead>' +
+        '<tbody><tr><td><strong>สติกเกอร์ดวง / งานตัดประกอบ</strong><br>• ' + dcMaterialName + '<br>• ' + dcLayerName + '<br>• หมายเหตุ: ' + notes + promoText + '</td><td class="text-right">' + dcSizeLabel + '</td><td class="text-right">' + dcQty + ' ดวง</td><td class="text-right">' + unitPriceText + '</td></tr></tbody></table>' +
+        '<div class="summary-box"><div style="display:flex;justify-content:space-between"><span>ค่าจัดส่ง:</span><span>' + shippingText + '</span></div><div class="total-row"><span>ยอดรวมสุทธิ:</span><span>' + totalText + '</span></div></div>' +
+        '<script>window.onload=function(){window.print();};<\/script></body></html>'
+      );
+      printWin.document.close();
+    }
 
-      <!-- ฝั่งขวา: สรุปยอด -->
-      <div class="summary-card">
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">สรุปยอดประเมินราคา</div>
-          </div>
-          
-          <div style="display:flex; flex-direction:column; gap:12px; font-size:14px; margin-bottom:20px;">
-            <div style="display:flex; justify-content:space-between;">
-              <span style="color:#a1a1aa;">เกรดสติกเกอร์</span>
-              <span style="font-weight:600; text-align:right;" id="sumDcMat">สีมาตรฐาน</span>
-            </div>
-            <div style="display:flex; justify-content:space-between;">
-              <span style="color:#a1a1aa;">รูปแบบงาน</span>
-              <span style="font-weight:600; text-align:right;" id="sumDcLayer">ตัดสีเดียว (1 สี)</span>
-            </div>
-            <div style="display:flex; justify-content:space-between;">
-              <span style="color:#a1a1aa;">ขนาด / จำนวน</span>
-              <span style="font-weight:600;" id="sumDcSpec">M (10 – 13 ซม.) · 1 ดวง</span>
-            </div>
-            <div style="display:flex; justify-content:space-between;">
-              <span style="color:#a1a1aa;">ราคาต่อดวง</span>
-              <span style="font-weight:600;" id="sumDcUnitPrice">฿50 / ดวง</span>
-            </div>
-            <div style="display:flex; justify-content:space-between;">
-              <span style="color:#a1a1aa;">ค่าจัดส่ง</span>
-              <span style="font-weight:600;" id="sumDcShipping">+ ฿50</span>
-            </div>
-          </div>
-
-          <!-- กล่องกรอกโค้ดส่วนลด -->
-          <div style="margin-bottom: 16px;">
-            <div style="display:flex; gap:8px;">
-              <input type="text" id="dcPromoInput" placeholder="กรอกโค้ดส่วนลด (เช่น SHXTZ10)" style="flex:1; padding:10px 14px; border-radius:12px; font-family:inherit; font-size:13px; text-transform:uppercase;">
-              <button type="button" onclick="applyDcPromo()" class="pill-btn" style="padding:10px 16px; border-radius:12px; font-size:13px; cursor:pointer; white-space:nowrap;">ใช้โค้ด</button>
-            </div>
-                      <div style="border-top:1px solid #27272a; padding-top:16px; display:flex; justify-content:space-between; align-items:baseline; margin-bottom:20px;">
-            <span style="font-weight:600; font-size:15px;">ยอดรวมโดยประมาณ</span>
-            <span style="font-size:32px; font-weight:700;" id="dcTotalPrice">฿100</span>
-          </div>
-
-          <a id="dcLineOrderBtn" href="#" target="_blank" class="btn-primary" style="display:block; text-align:center; text-decoration:none; padding:14px; border-radius:12px;">
-            สั่งผลิต & ส่งยอดเข้า LINE →
-          </a>
-
-          <button type="button" onclick="downloadDcQuotation()" class="pill-btn" style="width:100%; margin-top:10px; padding:12px; border-radius:12px; font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
-            📄 ดาวน์โหลดใบเสนอราคา (PDF)
-          </button>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <script src="shxtz.js"></script>
+    window.addEventListener('DOMContentLoaded', calculateDcPrice);
+  </script>
 </body>
 </html>
-
